@@ -1,4 +1,5 @@
 import { PermissionsBitField, SlashCommandBuilder } from "discord.js";
+import { fetchMember } from "../utils.js";
 
 let exportObj = {
   name: "kick",
@@ -25,6 +26,25 @@ let exportObj = {
     if (interaction.guild?.available && interaction.isChatInputCommand()) {
       let user = interaction.options.getUser("user");
       let reason = interaction.options.getString("reason");
+      if (interaction.user.id == user.id) {
+        await interaction.editReply({
+          content: `Du kannst dich nicht selbst kicken!`,
+        });
+        return;
+      }
+      let member = await fetchMember(interaction.guild.members, user);
+      if (!member) {
+        await interaction.editReply({
+          content: `${member.user?.tag} ist nicht auf diesem Server!`,
+        });
+        return;
+      }
+      if (!member.kickable) {
+        await interaction.editReply({
+          content: `${member.user?.tag} kann ich nicht kicken!`,
+        });
+        return;
+      }
       try {
         let kickInfo = await interaction.guild.members.kick(
           user,

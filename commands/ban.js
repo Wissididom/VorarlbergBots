@@ -1,4 +1,5 @@
 import { PermissionsBitField, SlashCommandBuilder } from "discord.js";
+import { fetchMember } from "../utils.js";
 
 let exportObj = {
   name: "ban",
@@ -34,6 +35,12 @@ let exportObj = {
       let user = interaction.options.getUser("user");
       let deleteTime = interaction.options.getInteger("delete");
       let reason = interaction.options.getString("reason");
+      if (interaction.user.id == user.id) {
+        await interaction.editReply({
+          content: `Du kannst dich nicht selbst bannen!`,
+        });
+        return;
+      }
       let banObj = {};
       if (deleteTime) {
         banObj["deleteMessageSeconds"] = deleteTime;
@@ -41,6 +48,15 @@ let exportObj = {
       if (reason) {
         banObj["reason"] =
           `[Ausgeführt von ${interaction.member.displayName}]: ${reason}`;
+      } else {
+        banObj["reason"] = `[Ausgeführt von ${interaction.member.displayName}]`;
+      }
+      let member = await fetchMember(interaction.guild.members, user);
+      if (member && !member.bannable) {
+        await interaction.editReply({
+          content: `${member.user?.tag} kann ich nicht bannen!`,
+        });
+        return;
       }
       try {
         let banInfo = await interaction.guild.members.ban(user, banObj);
