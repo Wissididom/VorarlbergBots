@@ -153,7 +153,8 @@ und im selben Arbeitsverzeichnis):
 | `GUILD`                                     | ID des Servers, auf dem der Bot läuft (Pflicht)                                                                                     |
 | `TIMEZONE`                                  | Zeitzone für alle geplanten Aufgaben und Geburtstage, z. B. `Europe/Berlin` (früher `BIRTHDAY_TIMEZONE`, wird weiterhin akzeptiert) |
 | `ACTIVITY_NAME`                             | Status des Bots („Schaut … zu“), z. B. `twitch.tv/lamalian`; leer = kein Status                                                     |
-| `BIRTHDAY_WISHING_CHANNEL`                  | Kanal für Geburtstagsnachrichten                                                                                                    |
+| `BIRTHDAY_WISHING_CHANNEL`                  | Kanal-ID für Geburtstagsnachrichten oder `DM` für eine Direktnachricht                                                              |
+| `BIRTHDAY_PING`                             | `true` pingt das Geburtstagskind in der Nachricht (Standard: kein Ping)                                                             |
 | `BIRTHDAY_WISHING_HOUR`                     | Stunde (0–23), zu der gratuliert wird                                                                                               |
 | `BIRTHDAY_WISHING_MESSAGE`                  | Nachricht ohne Alter; `<mention>` wird ersetzt                                                                                      |
 | `BIRTHDAY_WISHING_MESSAGE_WITH_AGE`         | Nachricht mit Alter; `<mention>` und `<age>` werden ersetzt                                                                         |

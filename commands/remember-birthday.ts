@@ -1,5 +1,12 @@
 import { EmbedBuilder, Interaction, SlashCommandBuilder } from "discord.js";
+import { DateTime } from "luxon";
+import {
+  formatBirthday,
+  isValidBirthday,
+  MIN_BIRTH_YEAR,
+} from "../birthday.ts";
 import Database from "../database/sqlite.ts";
+import { getTimezone } from "../utils.ts";
 
 const exportObj = {
   name: "remember-birthday",
@@ -14,57 +21,45 @@ const exportObj = {
           .setName("day")
           .setDescription("Der Geburtstag (1-31)")
           .setRequired(true)
+          .setMinValue(1)
+          .setMaxValue(31)
       )
       .addIntegerOption((option) =>
         option
           .setName("month")
           .setDescription("Der Geburtsmonat (1-12)")
           .setRequired(true)
+          .setMinValue(1)
+          .setMaxValue(12)
       )
       .addIntegerOption((option) =>
         option
           .setName("year")
           .setDescription("Das Geburtsjahr (vierstellig)")
           .setRequired(false)
+          .setMinValue(MIN_BIRTH_YEAR)
       ),
   runInteraction: async (interaction: Interaction, db: Database) => {
     if (interaction.guild?.available && interaction.isChatInputCommand()) {
       await interaction.deferReply();
-      const day = interaction.options.getInteger("day");
-      const month = interaction.options.getInteger("month");
-      const year = interaction.options.getInteger("year");
-      const now = new Date();
-      try {
-        await db.setBirthday(
-          interaction.user.id,
-          year,
-          month ?? now.getMonth(),
-          day ?? now.getDate(),
-        );
-        await interaction.editReply({
-          embeds: [
-            new EmbedBuilder().setDescription(
-              `<@${interaction.user.id}>'s Geburtstag (\`${
-                day ?? now.getDate()
-              }.${month ?? now.getMonth()}.${
-                year ? year : "????"
-              }\`) erfolgreich gespeichert!`,
-            ),
-          ],
-          allowedMentions: { parse: [] }, // Prevent pings of other people
-        });
-      } catch (err) {
-        await interaction.editReply({
-          embeds: [
-            new EmbedBuilder().setDescription(
-              `Konnte <@${interaction.user.id}>'s Geburtstag (\`${day}.${month}.${
-                year ? year : "????"
-              }\`) nicht speichern (${(err as Error).message}!`,
-            ),
-          ],
-          allowedMentions: { parse: [] }, // Prevent pings of other people
-        });
+      const user = interaction.user;
+      const birthday = {
+        day: interaction.options.getInteger("day", true),
+        month: interaction.options.getInteger("month", true),
+        year: interaction.options.getInteger("year"),
+      };
+      const date = `\`${formatBirthday(birthday)}\``;
+      let reply: string;
+      if (isValidBirthday(birthday, DateTime.now().setZone(getTimezone()))) {
+        db.setBirthday(user.id, birthday.year, birthday.month, birthday.day);
+        reply = `<@${user.id}>'s Geburtstag (${date}) erfolgreich gespeichert!`;
+      } else {
+        reply = `${date} ist kein gültiges Geburtsdatum!`;
       }
+      await interaction.editReply({
+        embeds: [new EmbedBuilder().setDescription(reply)],
+        allowedMentions: { parse: [] }, // Prevent pings of other people
+      });
     }
   },
 };

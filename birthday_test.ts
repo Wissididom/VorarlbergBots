@@ -3,8 +3,11 @@ import { DateTime } from "luxon";
 import {
   ageInYear,
   celebrationDate,
+  formatBirthday,
+  formatBirthdayMessage,
   getUpcomingBirthdays,
   isBirthdayOn,
+  isValidBirthday,
 } from "./birthday.ts";
 
 const zone = "Europe/Berlin";
@@ -87,5 +90,42 @@ Deno.test("getUpcomingBirthdays: groups same day and sorts by date", () => {
       g.birthdays.map((x) => x.birthday.userId),
     ]),
     [["2026-12-20", ["b"]], ["2027-01-05", ["a", "c"]]],
+  );
+});
+
+Deno.test("isValidBirthday: only existing dates that aren't in the future", () => {
+  const now = at("2026-12-27T12:00");
+  const valid = (day: number, month: number, year: number | null) =>
+    isValidBirthday({ day, month, year }, now);
+  assert.equal(valid(1, 1, 2000), true);
+  assert.equal(valid(29, 2, 2000), true);
+  assert.equal(valid(29, 2, null), true);
+  assert.equal(valid(27, 12, 2026), true);
+  assert.equal(valid(29, 2, 2001), false);
+  assert.equal(valid(31, 2, null), false);
+  assert.equal(valid(1, 13, null), false);
+  assert.equal(valid(0, 1, null), false);
+  assert.equal(valid(28, 12, 2026), false);
+  assert.equal(valid(1, 1, 99), false);
+});
+
+Deno.test("invalid dates in old entries are never celebrated", () => {
+  const invalid = { year: null, month: 99, day: 99 };
+  assert.equal(isBirthdayOn(invalid, at("2027-03-01")), false);
+  assert.deepEqual(getUpcomingBirthdays([invalid], at("2027-01-01")), []);
+});
+
+Deno.test("formatBirthday: pads and marks unknown years", () => {
+  assert.equal(formatBirthday({ year: 1990, month: 2, day: 5 }), "05.02.1990");
+  assert.equal(
+    formatBirthday({ year: null, month: 12, day: 24 }),
+    "24.12.????",
+  );
+});
+
+Deno.test("formatBirthdayMessage: replaces every placeholder", () => {
+  assert.equal(
+    formatBirthdayMessage("<mention>\\n<age>\\n<mention> <age>", "1", 30),
+    "<@1>\n30\n<@1> 30",
   );
 });
