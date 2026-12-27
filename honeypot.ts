@@ -1,9 +1,10 @@
 import { Message, PermissionsBitField } from "discord.js";
 
+/** Returns whether the message triggered the honeypot. */
 export async function handleHoneypot(
   message: Message,
   honeypotChannelId: string,
-) {
+): Promise<boolean> {
   if (message.channelId == honeypotChannelId) {
     console.log("Honeypot post");
     if (
@@ -13,9 +14,9 @@ export async function handleHoneypot(
       )
     ) {
       // Administrator
-      return;
+      return false;
     }
-    if (!message.member) return;
+    if (!message.member) return false;
     await message.member.send({
       content: `Du hast eine Nachricht in den ${
         message.channel.isDMBased() ? "DM" : message.channel.name
@@ -28,8 +29,9 @@ export async function handleHoneypot(
       deleteMessageSeconds: 60 * 60, /*last hour*/
       reason: "Honeypot triggered",
     }).then(console.log).catch(console.error);
-    if (!memberId) return;
     await message.guild?.members.unban(memberId, "Honeypot triggered")
       .then(console.log).catch(console.error);
+    return true;
   }
+  return false;
 }

@@ -18,6 +18,7 @@ im Log, welche Hintergrundaufgaben übersprungen wurden und was dafür fehlt.
 | Geburtstagsrolle                                           | `GUILD`, `TIMEZONE`, `BIRTHDAY_ROLE_ID`                                                               |
 | Level-System (`/rank`, `/levels`, `/setup`)                | `USE_LEVELLING=true`                                                                                  |
 | Honeypot                                                   | `HONEYPOT_CHANNEL`                                                                                    |
+| Geschützte Kanäle                                          | `DEP_ALLOWED_CHANNEL_IDS`                                                                             |
 | Twitch-Live-Benachrichtigungen                             | `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `twitch-notifications.json`                               |
 | Bonbon-Erinnerung im Twitch-Chat (`/bonbon-reminder-auth`) | `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `BONBON_REMINDER_HOURS`, `bonbon-reminder.json`           |
 
@@ -165,6 +166,8 @@ und im selben Arbeitsverzeichnis):
 | `LEVELUP_MESSAGE`                           | Level-Up-Nachricht; `{player}` und `{level}` werden ersetzt                                                                         |
 | `LEVELUP_CHANNEL`                           | Kanal-ID, `DM` oder leer (= Kanal der Nachricht)                                                                                    |
 | `HONEYPOT_CHANNEL`                          | Kanal, in dem jede Nachricht eines Nicht-Admins zu einem Softban führt (gegen gehackte Accounts)                                    |
+| `DEP_ALLOWED_CHANNEL_IDS`                   | Geschützte Kanäle, durch Kommas getrennt, siehe [unten](#geschützte-kanäle)                                                         |
+| `DEP_ALLOWED_ROLE_IDS`                      | Rollen, deren Nachrichten in geschützten Kanälen nicht ersetzt werden, durch Kommas getrennt                                        |
 | `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET` | Twitch-App für die Bonbon-Erinnerung                                                                                                |
 | `BONBON_REMINDER_HOURS`                     | Stunden, zu denen erinnert wird, z. B. `9,21`                                                                                       |
 
@@ -188,6 +191,18 @@ zu bestimmten Kanälen bzw. Rollen:
 - Mitglied bearbeitet: die hinzugefügten bzw. entfernten Rollen
 
 Ist eine der betroffenen IDs gelistet, wird das Event nicht geloggt.
+
+### Geschützte Kanäle
+
+In Kanälen aus `DEP_ALLOWED_CHANNEL_IDS` ersetzt der Bot jede Nachricht durch
+eine Kopie, die er über einen Webhook sendet. So kann der Autor sie nicht mehr
+bearbeiten oder löschen. Der Bot braucht dafür die Berechtigungen **Webhooks
+verwalten** und **Nachrichten verwalten**.
+
+Die Kopie enthält Text und Anhänge, pingt aber niemanden und ist keine Antwort
+mehr. Lässt sich eine Nachricht nicht kopieren (z. B. Sticker, Umfragen oder
+mehr als 2000 Zeichen), bleibt das Original stehen. Threads sind nicht
+geschützt.
 
 ### Gespeicherte Nachrichten
 
