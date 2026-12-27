@@ -4,6 +4,7 @@ import BonbonReminderWorker from "./bonbon-reminder.ts";
 import MessageCleanupWorker from "./message-cleanup-worker.ts";
 import RemindWorker from "./remind-worker.ts";
 import TwitchLiveWorker from "./twitch-live-worker.ts";
+import YoutubeWorker from "./youtube-worker.ts";
 import { schedule } from "node-cron";
 import { Client } from "discord.js";
 import Database from "../database/sqlite.ts";
@@ -24,6 +25,7 @@ const workers: Worker[] = [
   MessageCleanupWorker,
   RemindWorker,
   TwitchLiveWorker,
+  YoutubeWorker,
 ];
 
 export function scheduleWorkers(client: Client, db: Database) {

@@ -4,3 +4,4 @@ database/sqlite.db
 log-config.ts
 bonbon-reminder.json
 twitch-notifications.json
+youtube-notifications.json

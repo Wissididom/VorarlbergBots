@@ -1,10 +1,16 @@
 {
   "version": "5",
   "specifiers": {
+    "jsr:@std/xml@0.2": "0.2.0",
     "npm:@types/node@*": "24.2.0",
     "npm:discord.js@^14.28.1": "14.28.1",
     "npm:luxon@^3.7.2": "3.7.2",
     "npm:node-cron@^4.6.0": "4.6.0"
+  },
+  "jsr": {
+    "@std/xml@0.2.0": {
+      "integrity": "e0b54ae29592bc1fc688109f78ef5c18680bf820ba8aa0a3990a115e709e58d2"
+    }
   },
   "npm": {
     "@discordjs/builders@1.15.0": {
@@ -150,6 +156,7 @@
   },
   "workspace": {
     "dependencies": [
+      "jsr:@std/xml@0.2",
       "npm:discord.js@^14.28.1",
       "npm:luxon@^3.7.2",
       "npm:node-cron@^4.6.0"

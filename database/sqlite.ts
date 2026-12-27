@@ -63,6 +63,7 @@ export default class Database {
       CREATE TABLE IF NOT EXISTS levelling (id INTEGER PRIMARY KEY AUTOINCREMENT, userId TEXT UNIQUE, lastMessageTimestamp INT, xp INT, lvl INT, nextLvlXp INT);
       CREATE TABLE IF NOT EXISTS reminder (id INTEGER PRIMARY KEY AUTOINCREMENT, userId TEXT, day INT, month INT, year INT, hour INT, minute INT, second INT, topic TEXT);
       CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, channelId TEXT, authorId TEXT, content TEXT, createdTimestamp INT, storedAt INT);
+      CREATE TABLE IF NOT EXISTS youtube_videos (channelId TEXT, videoId TEXT, PRIMARY KEY (channelId, videoId));
       CREATE INDEX IF NOT EXISTS messages_storedAt ON messages (storedAt);
     `);
     console.log("Successfully made sure all tables exist");
@@ -187,6 +188,25 @@ export default class Database {
         timestamp,
       ).changes,
     );
+  }
+
+  /**
+   * IDs of the videos that were already announced, or undefined if this
+   * YouTube channel was never checked.
+   */
+  getSeenYoutubeVideos(channelId: string): Set<string> | undefined {
+    const rows = this.conn.prepare(
+      "SELECT videoId FROM youtube_videos WHERE channelId = ?;",
+    ).all(channelId) as { videoId: string }[];
+    return rows.length > 0 ? new Set(rows.map((r) => r.videoId)) : undefined;
+  }
+
+  addSeenYoutubeVideos(channelId: string, videoIds: string[]) {
+    const insert = this.conn.prepare(
+      "INSERT OR IGNORE INTO youtube_videos (channelId, videoId) VALUES (?, ?);",
+    );
+    // The empty ID marks the channel as checked, even if it has no videos.
+    for (const videoId of ["", ...videoIds]) insert.run(channelId, videoId);
   }
 
   close() {
