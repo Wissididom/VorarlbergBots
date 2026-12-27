@@ -15,6 +15,7 @@ export { default as handleGuildBanRemove } from "./logging/guild-ban-remove.ts";
 export { default as handleGuildMemberAdd } from "./logging/guild-member-add.ts";
 export { default as handleGuildMemberRemove } from "./logging/guild-member-remove.ts";
 export { default as handleGuildMemberUpdate } from "./logging/guild-member-update.ts";
+export { default as handleMessageBulkDelete } from "./logging/message-bulk-delete.ts";
 export { default as handleMessageDelete } from "./logging/message-delete.ts";
 export { default as handleMessageUpdate } from "./logging/message-update.ts";
 export { default as handleGuildRoleCreate } from "./logging/guild-role-create.ts";

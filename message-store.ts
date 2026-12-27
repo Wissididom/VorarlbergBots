@@ -25,6 +25,7 @@ async function shouldStore(message: Message): Promise<boolean> {
     ],
   };
   return await isLogged(Events.MessageDelete, ids) ||
+    await isLogged(Events.MessageBulkDelete, ids) ||
     await isLogged(Events.MessageUpdate, ids);
 }
 

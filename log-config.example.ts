@@ -12,6 +12,12 @@ export default {
       ignoredRoles: [],
     },
     {
+      name: Events.MessageBulkDelete, // Multiple messages deleted at once, e.g. with /clear
+      channel: null,
+      ignoredChannels: [],
+      ignoredRoles: [],
+    },
+    {
       name: Events.MessageUpdate, // Message Edit
       channel: null,
       ignoredChannels: [],

@@ -31,6 +31,7 @@ import {
   handleGuildRoleCreate,
   handleGuildRoleDelete,
   handleGuildRoleUpdate,
+  handleMessageBulkDelete,
   handleMessageDelete,
   handleMessageUpdate,
   handleUserUpdate,
@@ -203,6 +204,14 @@ client.on(Events.MessageDelete, async (message) => {
     await handleMessageDelete(message);
   } finally {
     forgetStoredMessage(message.id);
+  }
+});
+
+client.on(Events.MessageBulkDelete, async (messages, channel) => {
+  try {
+    await handleMessageBulkDelete(messages, channel);
+  } finally {
+    for (const id of messages.keys()) forgetStoredMessage(id);
   }
 });
 
