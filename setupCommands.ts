@@ -6,20 +6,23 @@ import {
 } from "discord.js";
 import { getRegisterArray } from "./commands.ts";
 
-const token = Deno.env.get("DISCORD_TOKEN");
-if (!token) {
-  throw new Error(
-    "DISCORD_TOKEN not found! You must setup the DISCORD_TOKEN before running this bot.",
+/**
+ * Registers the slash commands of all configured features at Discord. This
+ * replaces the previous list, so commands of disabled features are removed.
+ */
+export async function registerCommands(token: string) {
+  const rest = new REST().setToken(token);
+  const registerArray = getRegisterArray();
+  console.log(
+    `Started refreshing ${registerArray.length} application (/) commands.`,
+  );
+  const user = await rest.get(Routes.user()) as RESTGetAPICurrentUserResult;
+  const data = await rest.put(Routes.applicationCommands(user.id), {
+    body: registerArray,
+  }) as RESTPutAPIApplicationCommandsResult;
+  console.log(
+    `Successfully reloaded ${data.length} application (/) commands: ${
+      data.map((command) => command.name).join(", ")
+    }`,
   );
 }
-
-const rest = new REST().setToken(token);
-const registerArray = getRegisterArray();
-console.log(
-  `Started refreshing ${registerArray.length} application (/) commands.`,
-);
-const user = await rest.get(Routes.user()) as RESTGetAPICurrentUserResult;
-const data = await rest.put(Routes.applicationCommands(user.id), {
-  body: registerArray,
-}) as RESTPutAPIApplicationCommandsResult;
-console.log(`Successfully reloaded ${data.length} application (/) commands.`);

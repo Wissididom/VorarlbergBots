@@ -5,6 +5,7 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 import Database from "../database/sqlite.ts";
+import { missingLevelling } from "../features.ts";
 import { getLevel, getXpForLevel } from "../levelling.ts";
 
 async function getLevellingLevelsResponseObject(
@@ -71,6 +72,7 @@ const exportObj = {
   name: "levels",
   description: "Ruft eine Liste an Rängen und Usern ab",
   permissions: [],
+  missingConfig: missingLevelling,
   registerObject: () =>
     new SlashCommandBuilder()
       .setName(exportObj.name)

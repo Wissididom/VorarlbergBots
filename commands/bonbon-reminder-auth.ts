@@ -1,10 +1,15 @@
 import { Interaction, MessageFlags, SlashCommandBuilder } from "discord.js";
 import Database from "../database/sqlite.ts";
+import { missingEnv, missingFiles } from "../features.ts";
 
 const exportObj = {
   name: "bonbon-reminder-auth",
   description: "Gibt die Links zum Autorisieren der Bonbon-Erinnerung aus",
   permissions: [],
+  missingConfig: () => [
+    ...missingEnv("TWITCH_CLIENT_ID"),
+    ...missingFiles("bonbon-reminder.json"),
+  ],
   registerObject: () =>
     new SlashCommandBuilder()
       .setName(exportObj.name)

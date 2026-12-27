@@ -6,6 +6,7 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 import Database from "../database/sqlite.ts";
+import { missingLevelling } from "../features.ts";
 import { getXpForLevel } from "../levelling.ts";
 
 async function getImportMee6ResponseObject(
@@ -87,6 +88,7 @@ const exportObj = {
   name: "setup",
   description: "Richtet den Bot ein",
   permissions: [PermissionsBitField.Flags.Administrator],
+  missingConfig: missingLevelling,
   registerObject: () =>
     new SlashCommandBuilder()
       .setName(exportObj.name)

@@ -1,5 +1,6 @@
 import { Client, EmbedBuilder } from "discord.js";
 import Database from "../database/sqlite.ts";
+import { missingEnv, missingFiles } from "../features.ts";
 import { getCachedAppToken, getLiveStreams, TwitchStream } from "../twitch.ts";
 import {
   formatNotification,
@@ -49,6 +50,10 @@ const exportObj = {
   name: "twitch-live",
   description: "background worker that announces Twitch streams going live",
   cron: "*/30 * * * * *", // Every 30 seconds
+  missingConfig: () => [
+    ...missingEnv("TWITCH_CLIENT_ID", "TWITCH_CLIENT_SECRET"),
+    ...missingFiles("twitch-notifications.json"),
+  ],
   run: async (client: Client, _db: Database) => {
     const clientId = Deno.env.get("TWITCH_CLIENT_ID");
     const clientSecret = Deno.env.get("TWITCH_CLIENT_SECRET");

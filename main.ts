@@ -10,6 +10,7 @@ import {
 } from "discord.js";
 
 import { getDatabase, handleApplicationCommands } from "./commands.ts";
+import { registerCommands } from "./setupCommands.ts";
 import { scheduleWorkers } from "./background-worker/background-worker.ts";
 import {
   handleChannelCreate,
@@ -32,6 +33,7 @@ import {
   handleVoiceStateUpdate,
 } from "./logging.ts";
 import { handleLevelling } from "./levelling.ts";
+import { isLevellingEnabled } from "./features.ts";
 import { handleHoneypot } from "./honeypot.ts";
 import { rememberRemovedMember } from "./member-history.ts";
 import { forgetStoredMessage, storeMessage } from "./message-store.ts";
@@ -69,7 +71,6 @@ const client = new Client({
     GatewayIntentBits.GuildMessageReactions,
     GatewayIntentBits.GuildMessages,
     GatewayIntentBits.GuildModeration,
-    GatewayIntentBits.GuildPresences,
     GatewayIntentBits.GuildScheduledEvents,
     GatewayIntentBits.GuildVoiceStates,
     GatewayIntentBits.GuildWebhooks,
@@ -87,10 +88,13 @@ const client = new Client({
 
 client.on(Events.ClientReady, () => {
   console.log(`Logged in as ${client.user?.tag}`);
-  client.user?.setActivity({
-    name: "twitch.tv/lamalian",
-    type: ActivityType.Watching,
-  });
+  const activityName = Deno.env.get("ACTIVITY_NAME")?.trim();
+  if (activityName) {
+    client.user?.setActivity({
+      name: activityName,
+      type: ActivityType.Watching,
+    });
+  }
   scheduleWorkers(client, getDatabase());
   // Load every member once, so leave/kick/ban logs always know a member's
   // roles and join date. discord.js keeps the cache up to date afterwards.
@@ -120,7 +124,7 @@ client.on(Events.MessageCreate, async (msg: Message) => {
         Deno.env.get("HONEYPOT_CHANNEL")!,
       );
     }
-    if (Deno.env.get("USE_LEVELLING")?.toLowerCase() == "true") {
+    if (isLevellingEnabled()) {
       await handleLevelling(getDatabase(), msg);
     }
   }
@@ -185,10 +189,28 @@ client.on(Events.UserUpdate, handleUserUpdate);
 
 client.on(Events.VoiceStateUpdate, handleVoiceStateUpdate);
 
+if (Deno.args.length > 0 && Deno.args[0] != "register") {
+  // Don't start the bot on a typo: it might already be running.
+  console.error(
+    `Unknown argument "${
+      Deno.args[0]
+    }". Use "register" to register the slash commands or no argument to start the bot.`,
+  );
+  Deno.exit(1);
+}
+
 if (!Deno.env.has("DISCORD_TOKEN")) {
   console.log(
     "DISCORD_TOKEN not found! You must specify your Discord bot token as DISCORD_TOKEN environment variable or put it in a `.env` file.",
   );
+} else if (Deno.args[0] == "register") {
+  try {
+    await registerCommands(Deno.env.get("DISCORD_TOKEN")!);
+  } catch (err) {
+    console.error("Failed to register the commands:", err);
+    Deno.exit(1);
+  }
+  Deno.exit(0);
 } else {
   client.login(Deno.env.get("DISCORD_TOKEN"));
 }

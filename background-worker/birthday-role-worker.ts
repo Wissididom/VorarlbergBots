@@ -3,6 +3,7 @@ import { fetchMember, getTimezone } from "../utils.ts";
 import { isBirthdayOn } from "../birthday.ts";
 import { Client, Collection, GuildMember, RoleResolvable } from "discord.js";
 import Database from "../database/sqlite.ts";
+import { missingEnv, missingTimezone } from "../features.ts";
 
 function getMembersArray(
   map: Collection<string, GuildMember>,
@@ -30,6 +31,10 @@ const exportObj = {
   name: "birthday-role",
   description: "background worker that gives and removes birthday roles",
   cron: "0 0 0 * * *", // Midnight
+  missingConfig: () => [
+    ...missingEnv("GUILD", "BIRTHDAY_ROLE_ID"),
+    ...missingTimezone(),
+  ],
   run: async (client: Client, db: Database) => {
     const guildId = Deno.env.get("GUILD");
     const roleId = Deno.env.get("BIRTHDAY_ROLE_ID");

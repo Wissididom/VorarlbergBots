@@ -6,6 +6,7 @@ import {
   User,
 } from "discord.js";
 import Database from "../database/sqlite.ts";
+import { missingLevelling } from "../features.ts";
 import { getLevel, getXpForLevel } from "../levelling.ts";
 
 async function getLevellingRankResponseObject(db: Database, user: User) {
@@ -48,6 +49,7 @@ const exportObj = {
   name: "rank",
   description: "Den Rang eines Users oder deinen eigenen abfragen",
   permissions: [],
+  missingConfig: missingLevelling,
   registerObject: () =>
     new SlashCommandBuilder()
       .setName(exportObj.name)

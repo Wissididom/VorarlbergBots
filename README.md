@@ -1,14 +1,34 @@
-# LamaLianBot
+# VorarlbergBots
 
-Discord-Bot für den Server von [LamaLian](https://twitch.tv/lamalian):
-Moderation, Server-Logs, Geburtstage, Level-System, Erinnerungen und eine
-Bonbon-Erinnerung im Twitch-Chat.
+Gemeinsamer Code mehrerer Discord-Bots. Jeder Bot ist eine eigene Instanz mit
+eigenem Arbeitsverzeichnis: eigene Discord-App, `.env`, Konfigurationsdateien
+und Datenbank. Eine Instanz ist für genau einen Server gedacht.
+
+## Funktionen
+
+Moderation, Geburtstags- und Info-Commands sowie persönliche Erinnerungen sind
+immer verfügbar. Alles andere ist nur aktiv, wenn es konfiguriert ist. Commands
+nicht konfigurierter Funktionen werden nicht registriert, und beim Start steht
+im Log, welche Hintergrundaufgaben übersprungen wurden und was dafür fehlt.
+
+| Funktion                                                   | Benötigt                                                                                              |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Server-Logs                                                | Events in `log-config.ts`                                                                             |
+| Geburtstagsnachrichten                                     | `GUILD`, `TIMEZONE`, `BIRTHDAY_WISHING_CHANNEL`, `BIRTHDAY_WISHING_HOUR`, `BIRTHDAY_WISHING_MESSAGE…` |
+| Geburtstagsrolle                                           | `GUILD`, `TIMEZONE`, `BIRTHDAY_ROLE_ID`                                                               |
+| Level-System (`/rank`, `/levels`, `/setup`)                | `USE_LEVELLING=true`                                                                                  |
+| Honeypot                                                   | `HONEYPOT_CHANNEL`                                                                                    |
+| Twitch-Live-Benachrichtigungen                             | `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `twitch-notifications.json`                               |
+| Bonbon-Erinnerung im Twitch-Chat (`/bonbon-reminder-auth`) | `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `BONBON_REMINDER_HOURS`, `bonbon-reminder.json`           |
+
+Nach Änderungen an der Konfiguration den Bot neu starten und, falls dadurch
+Commands dazukommen oder wegfallen, die Commands neu registrieren.
 
 ## Voraussetzungen
 
 - [Deno](https://deno.com/) 2.x
-- Ein Discord-Bot mit den privilegierten Intents **Server Members**,
-  **Presence** und **Message Content**
+- Ein Discord-Bot mit den privilegierten Intents **Server Members** und
+  **Message Content**
 
 ## Einrichtung
 
@@ -23,7 +43,7 @@ Bonbon-Erinnerung im Twitch-Chat.
    cp bonbon-reminder.example.json bonbon-reminder.json   # nur für die Bonbon-Erinnerung
    cp twitch-notifications.example.json twitch-notifications.json   # nur für Live-Benachrichtigungen
    ```
-   Danach die Werte in den drei Dateien anpassen (siehe unten).
+   Danach die Werte in den Dateien anpassen (siehe unten).
 3. Slash-Commands bei Discord registrieren (einmalig und immer, wenn sich
    Commands ändern):
    ```sh
@@ -52,6 +72,13 @@ Das Binary liest **keine** `.env`-Datei. Die Variablen müssen in der Umgebung
 gesetzt sein, z. B. über `EnvironmentFile=` in einer systemd-Unit. Die Datenbank
 wird unter `./database/sqlite.db` angelegt.
 
+Auch das Binary kann die Slash-Commands registrieren (mit denselben Variablen
+und im selben Arbeitsverzeichnis):
+
+```sh
+./VorarlbergBots-Linux register
+```
+
 ## Konfiguration
 
 ### `.env`
@@ -62,6 +89,7 @@ wird unter `./database/sqlite.db` angelegt.
 | `BOT_OWNER_USER_ID`                         | Discord-ID des Bot-Besitzers (für `/set-avatar`, `/set-banner`, `/set-username` u. a.)                                              |
 | `GUILD`                                     | ID des Servers, auf dem der Bot läuft                                                                                               |
 | `TIMEZONE`                                  | Zeitzone für alle geplanten Aufgaben und Geburtstage, z. B. `Europe/Berlin` (früher `BIRTHDAY_TIMEZONE`, wird weiterhin akzeptiert) |
+| `ACTIVITY_NAME`                             | Status des Bots („Schaut … zu“), z. B. `twitch.tv/lamalian`; leer = kein Status                                                     |
 | `BIRTHDAY_WISHING_CHANNEL`                  | Kanal für Geburtstagsnachrichten                                                                                                    |
 | `BIRTHDAY_WISHING_HOUR`                     | Stunde (0–23), zu der gratuliert wird                                                                                               |
 | `BIRTHDAY_WISHING_MESSAGE`                  | Nachricht ohne Alter; `<mention>` wird ersetzt                                                                                      |
@@ -76,7 +104,8 @@ wird unter `./database/sqlite.db` angelegt.
 | `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET` | Twitch-App für die Bonbon-Erinnerung                                                                                                |
 | `BONBON_REMINDER_HOURS`                     | Stunden, zu denen erinnert wird, z. B. `9,21`                                                                                       |
 
-Nicht gesetzte Variablen deaktivieren in der Regel die jeweilige Funktion.
+Nicht gesetzte Variablen deaktivieren die jeweilige Funktion, siehe
+[Funktionen](#funktionen).
 
 ### `log-config.ts`
 
@@ -145,11 +174,14 @@ lässt sich prüfen, welche Accounts welche Berechtigungen erteilt haben.
 ```sh
 deno fmt     # Formatierung
 deno lint    # Linting
-deno check main.ts setupCommands.ts
+deno check main.ts
+deno task test
 ```
 
-Die CI prüft Formatierung und Linting bei jedem Pull Request.
+Die CI prüft Formatierung, Linting und Tests bei jedem Pull Request.
 
 Neue Commands kommen nach `commands/` und werden in `commands.ts` im Array
 `commands` eingetragen. Hintergrundaufgaben kommen nach `background-worker/` und
-werden in `background-worker/background-worker.ts` eingetragen.
+werden in `background-worker/background-worker.ts` eingetragen. Braucht etwas
+davon Konfiguration, listet `missingConfig` auf, was fehlt (siehe
+`features.ts`).

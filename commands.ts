@@ -26,7 +26,19 @@ import Unmute from "./commands/unmute.ts";
 import UnsetUserBirthday from "./commands/unset-user-birthday.ts";
 import UserInfo from "./commands/userinfo.ts";
 import Warn from "./commands/warn.ts";
-import { GuildMember, Interaction } from "discord.js";
+import { Configurable, isEnabled } from "./features.ts";
+import {
+  GuildMember,
+  Interaction,
+  type RESTPostAPIApplicationCommandsJSONBody,
+} from "discord.js";
+
+type Command = Configurable & {
+  name: string;
+  permissions: bigint[];
+  registerObject: () => { toJSON(): RESTPostAPIApplicationCommandsJSONBody };
+  runInteraction: (interaction: Interaction, db: Database) => Promise<void>;
+};
 
 const db = new Database();
 
@@ -34,7 +46,7 @@ export function getDatabase() {
   return db;
 }
 
-const commands = [
+const commands: Command[] = [
   Ban,
   Birthday,
   BonbonReminderAuth,
@@ -66,8 +78,9 @@ const commands = [
 export async function handleApplicationCommands(interaction: Interaction) {
   if (interaction.isCommand()) {
     const command = commands.find((c) => c.name === interaction.commandName);
-    if (!command) {
-      console.error(`Unknown command: ${interaction.commandName}`);
+    // A disabled command may still be registered if the config has changed.
+    if (!command || !isEnabled(command)) {
+      console.error(`Unknown or disabled command: ${interaction.commandName}`);
       return;
     }
     const { name, permissions, runInteraction } = command;
@@ -96,5 +109,7 @@ export async function handleApplicationCommands(interaction: Interaction) {
 }
 
 export function getRegisterArray() {
-  return commands.map((command) => command.registerObject());
+  return commands.filter(isEnabled).map((command) =>
+    command.registerObject().toJSON()
+  );
 }

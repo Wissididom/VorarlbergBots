@@ -1,5 +1,6 @@
 import { Client } from "discord.js";
 import Database from "../database/sqlite.ts";
+import { missingEnv, missingFiles } from "../features.ts";
 import { getTwitchToken } from "../twitch.ts";
 
 async function sendChatMessage(
@@ -80,6 +81,14 @@ const exportObj = {
   description:
     "background worker that reminds to take bonbons at a given cron expression",
   cron: `0 0 ${Deno.env.get("BONBON_REMINDER_HOURS")} * * *`,
+  missingConfig: () => [
+    ...missingEnv(
+      "TWITCH_CLIENT_ID",
+      "TWITCH_CLIENT_SECRET",
+      "BONBON_REMINDER_HOURS",
+    ),
+    ...missingFiles("bonbon-reminder.json"),
+  ],
   run: async (_client: Client, _db: Database) => {
     const clientId = Deno.env.get("TWITCH_CLIENT_ID");
     const clientSecret = Deno.env.get("TWITCH_CLIENT_SECRET");

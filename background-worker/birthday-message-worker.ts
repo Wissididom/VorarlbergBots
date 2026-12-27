@@ -3,6 +3,7 @@ import { fetchMember, getTimezone } from "../utils.ts";
 import { ageInYear, isBirthdayOn } from "../birthday.ts";
 import { Client, GuildMember } from "discord.js";
 import Database from "../database/sqlite.ts";
+import { missingEnv, missingTimezone } from "../features.ts";
 
 function getBirthdayMessage(userId: string, age?: number): string | null {
   const hasAge = typeof age === "number";
@@ -75,6 +76,10 @@ const exportObj = {
   name: "birthday-message",
   description: "background worker that sends birthday wishing messages",
   cron: `0 0 ${Deno.env.get("BIRTHDAY_WISHING_HOUR")} * * *`,
+  missingConfig: () => [
+    ...missingEnv("GUILD", "BIRTHDAY_WISHING_CHANNEL", "BIRTHDAY_WISHING_HOUR"),
+    ...missingTimezone(),
+  ],
   run: async (client: Client, db: Database) => {
     const guildId = Deno.env.get("GUILD");
     const timezone = getTimezone();
