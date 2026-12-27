@@ -7,6 +7,7 @@ import {
   PartialMessage,
 } from "discord.js";
 import { getChannelByEventName, isIgnored } from "../logging.ts";
+import { channelIdsOf, roleIdsOf, truncate } from "../log-rules.ts";
 import { getDatabase } from "../commands.ts";
 
 export default async function handleMessageDelete(
@@ -19,10 +20,8 @@ export default async function handleMessageDelete(
   if (!logChannel) return; // Don't handle event, if logChannel is not set
   if (
     await isIgnored(Events.MessageDelete, {
-      channelIds: [
-        message.channelId,
-        message.channel.isThread() ? message.channel.parentId : null,
-      ],
+      channelIds: channelIdsOf(message.channel),
+      memberRoleIds: roleIdsOf(message.member),
     })
   ) return;
   const timestamp = Math.floor(
@@ -88,7 +87,7 @@ export default async function handleMessageDelete(
     })
     .setTimestamp();
   if (content) {
-    embed.setDescription(`**Nachricht**:\n${content}`);
+    embed.setDescription(`**Nachricht**:\n${truncate(content, 4000)}`);
   }
   const attachment = message.attachments.first();
   if (attachment && attachment.contentType?.startsWith("image/")) {

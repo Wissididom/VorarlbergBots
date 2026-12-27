@@ -1,5 +1,6 @@
 import { Events, Message } from "discord.js";
 import { getDatabase } from "./commands.ts";
+import { channelIdsOf, roleIdsOf } from "./log-rules.ts";
 import { isLogged } from "./logging.ts";
 
 // Messages are stored so that deletions and edits can be logged even when the
@@ -19,10 +20,8 @@ async function shouldStore(message: Message): Promise<boolean> {
   }
   if (message.author.id == message.client.user.id) return false;
   const ids = {
-    channelIds: [
-      message.channelId,
-      message.channel.isThread() ? message.channel.parentId : null,
-    ],
+    channelIds: channelIdsOf(message.channel),
+    memberRoleIds: roleIdsOf(message.member),
   };
   return await isLogged(Events.MessageDelete, ids) ||
     await isLogged(Events.MessageBulkDelete, ids) ||
