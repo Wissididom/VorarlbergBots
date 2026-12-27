@@ -31,6 +31,7 @@ import {
   handleGuildRoleCreate,
   handleGuildRoleDelete,
   handleGuildRoleUpdate,
+  handleMessageBulkDelete,
   handleMessageDelete,
   handleMessageUpdate,
   handleUserUpdate,
@@ -45,6 +46,11 @@ import {
   missingEnv,
 } from "./features.ts";
 import { handleHoneypot } from "./honeypot.ts";
+import {
+  handleProtectedChannel,
+  protectedChannelIds,
+  wasReposted,
+} from "./protected-channels.ts";
 import { rememberRemovedMember } from "./member-history.ts";
 import { forgetStoredMessage, storeMessage } from "./message-store.ts";
 
@@ -117,7 +123,7 @@ client.on(Events.ClientReady, async () => {
   console.log(
     `Levelling: ${isLevellingEnabled() ? "on" : "off"}, honeypot: ${
       missingEnv("HONEYPOT_CHANNEL").length == 0 ? "on" : "off"
-    }, log events: ${
+    }, protected channels: ${protectedChannelIds().length}, log events: ${
       (await loadLogConfig()).events.length
     }, commands of unconfigured features: ${
       getDisabledCommands().join(", ") || "none"
@@ -148,20 +154,19 @@ client.on(Events.MessageCreate, async (msg: Message) => {
   storeMessage(msg).catch((err) =>
     console.error(`Failed to store message ${msg.id}:`, err)
   );
-  if (msg.author.system) {
-    return; // Ignore system messages
-  } else if (msg.author.bot) {
-    return; // Ignore bot messages
-  } else {
-    if (Deno.env.has("HONEYPOT_CHANNEL")) {
-      await handleHoneypot(
-        msg,
-        Deno.env.get("HONEYPOT_CHANNEL")!,
-      );
-    }
-    if (isLevellingEnabled()) {
-      await handleLevelling(getDatabase(), msg);
-    }
+  if (msg.author.system || msg.author.bot) return;
+  const honeypotChannelId = Deno.env.get("HONEYPOT_CHANNEL");
+  if (honeypotChannelId && await handleHoneypot(msg, honeypotChannelId)) {
+    return; // Don't repost the message or give XP for it
+  }
+  // One of them failing must not affect the other.
+  try {
+    await handleProtectedChannel(msg);
+  } catch (err) {
+    console.error(`Failed to repost message ${msg.id}:`, err);
+  }
+  if (isLevellingEnabled()) {
+    await handleLevelling(getDatabase(), msg);
   }
 });
 
@@ -200,9 +205,17 @@ client.on(Events.GuildMemberUpdate, handleGuildMemberUpdate);
 // they are done.
 client.on(Events.MessageDelete, async (message) => {
   try {
-    await handleMessageDelete(message);
+    if (!wasReposted(message.id)) await handleMessageDelete(message);
   } finally {
     forgetStoredMessage(message.id);
+  }
+});
+
+client.on(Events.MessageBulkDelete, async (messages, channel) => {
+  try {
+    await handleMessageBulkDelete(messages, channel);
+  } finally {
+    for (const id of messages.keys()) forgetStoredMessage(id);
   }
 });
 

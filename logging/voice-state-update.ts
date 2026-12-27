@@ -5,6 +5,7 @@ import {
   VoiceState,
 } from "discord.js";
 import { getChannelByEventName, isIgnored } from "../logging.ts";
+import { channelIdsOf, roleIdsOf } from "../log-rules.ts";
 
 export default async function handleVoiceStateUpdate(
   oldState: VoiceState,
@@ -17,7 +18,11 @@ export default async function handleVoiceStateUpdate(
   if (!logChannel) return; // Don't handle event, if logChannel is not set
   if (
     await isIgnored(Events.VoiceStateUpdate, {
-      channelIds: [oldState.channelId, newState.channelId],
+      channelIds: [
+        ...channelIdsOf(oldState.channel),
+        ...channelIdsOf(newState.channel),
+      ],
+      memberRoleIds: roleIdsOf(newState.member),
     })
   ) return;
   const embed = new EmbedBuilder().setTimestamp();

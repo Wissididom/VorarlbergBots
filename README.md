@@ -18,6 +18,7 @@ im Log, welche Hintergrundaufgaben übersprungen wurden und was dafür fehlt.
 | Geburtstagsrolle                                           | `GUILD`, `TIMEZONE`, `BIRTHDAY_ROLE_ID`                                                               |
 | Level-System (`/rank`, `/levels`, `/setup`)                | `USE_LEVELLING=true`                                                                                  |
 | Honeypot                                                   | `HONEYPOT_CHANNEL`                                                                                    |
+| Geschützte Kanäle                                          | `DEP_ALLOWED_CHANNEL_IDS`                                                                             |
 | Twitch-Live-Benachrichtigungen                             | `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `twitch-notifications.json`                               |
 | YouTube-Benachrichtigungen                                 | `youtube-notifications.json`                                                                          |
 | Bonbon-Erinnerung im Twitch-Chat (`/bonbon-reminder-auth`) | `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `BONBON_REMINDER_HOURS`, `bonbon-reminder.json`           |
@@ -168,6 +169,8 @@ und im selben Arbeitsverzeichnis):
 | `LEVELUP_MESSAGE`                           | Level-Up-Nachricht; `{player}` und `{level}` werden ersetzt                                                                         |
 | `LEVELUP_CHANNEL`                           | Kanal-ID, `DM` oder leer (= Kanal der Nachricht)                                                                                    |
 | `HONEYPOT_CHANNEL`                          | Kanal, in dem jede Nachricht eines Nicht-Admins zu einem Softban führt (gegen gehackte Accounts)                                    |
+| `DEP_ALLOWED_CHANNEL_IDS`                   | Geschützte Kanäle, durch Kommas getrennt, siehe [unten](#geschützte-kanäle)                                                         |
+| `DEP_ALLOWED_ROLE_IDS`                      | Rollen, deren Nachrichten in geschützten Kanälen nicht ersetzt werden, durch Kommas getrennt                                        |
 | `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET` | Twitch-App für die Bonbon-Erinnerung                                                                                                |
 | `BONBON_REMINDER_HOURS`                     | Stunden, zu denen erinnert wird, z. B. `9,21`                                                                                       |
 
@@ -180,28 +183,49 @@ Legt fest, in welche Kanäle die Server-Logs gehen. `loggingChannel` ist der
 Standardkanal. Jedes Event in `events` kann mit `channel` einen eigenen Kanal
 bekommen; `null` bedeutet Standardkanal.
 
-`ignoredChannels` und `ignoredRoles` (global oder pro Event) unterdrücken Logs
-zu bestimmten Kanälen bzw. Rollen:
+Drei Listen (global oder pro Event) unterdrücken Logs. Ist eine der betroffenen
+IDs gelistet, wird das Event nicht geloggt.
+
+`ignoredChannels`: Kanäle oder Kategorien samt ihren Kanälen und Threads
 
 - Kanal-Events (erstellt, gelöscht, bearbeitet): der Kanal selbst
 - Nachrichten-Events: der Kanal der Nachricht (bei Threads auch der
   übergeordnete Kanal)
 - Sprachkanal-Events: der alte und der neue Kanal
+
+`ignoredRoles`: Rollen, um die es im Event geht
+
 - Rollen-Events: die Rolle selbst
 - Mitglied bearbeitet: die hinzugefügten bzw. entfernten Rollen
 
-Ist eine der betroffenen IDs gelistet, wird das Event nicht geloggt.
+`ignoredMemberRoles`: Mitglieder, die eine dieser Rollen haben
+
+- Nachrichten-Events: der Autor der Nachricht
+- Sprachkanal-Events, Mitglied bearbeitet, Mitglied verlässt den Server: das
+  Mitglied selbst
+
+### Geschützte Kanäle
+
+In Kanälen aus `DEP_ALLOWED_CHANNEL_IDS` ersetzt der Bot jede Nachricht durch
+eine Kopie, die er über einen Webhook sendet. So kann der Autor sie nicht mehr
+bearbeiten oder löschen. Der Bot braucht dafür die Berechtigungen **Webhooks
+verwalten** und **Nachrichten verwalten**.
+
+Die Kopie enthält Text und Anhänge, pingt aber niemanden und ist keine Antwort
+mehr. Lässt sich eine Nachricht nicht kopieren (z. B. Sticker, Umfragen oder
+mehr als 2000 Zeichen), bleibt das Original stehen. Threads sind nicht
+geschützt.
 
 ### Gespeicherte Nachrichten
 
 Damit gelöschte und bearbeitete Nachrichten auch nach einem Neustart noch mit
 Inhalt geloggt werden können, speichert der Bot Nachrichtentexte in der
 Datenbank. Gespeichert wird nur, was auch geloggt würde: Nachrichten in Kanälen,
-für die `MessageDelete` oder `MessageUpdate` in `log-config.ts` aktiv ist und
-die nicht in `ignoredChannels` stehen. Eigene Nachrichten des Bots und DMs
-werden nicht gespeichert. Einträge werden nach dem Loggen einer Löschung
-entfernt und spätestens `MESSAGE_RETENTION_DAYS` Tage nach dem Senden bzw. der
-letzten Bearbeitung gelöscht (täglich um 04:00).
+für die `MessageDelete`, `MessageBulkDelete` oder `MessageUpdate` in
+`log-config.ts` aktiv ist und die keine `ignored…`-Liste ausnimmt. Eigene
+Nachrichten des Bots und DMs werden nicht gespeichert. Einträge werden nach dem
+Loggen einer Löschung entfernt und spätestens `MESSAGE_RETENTION_DAYS` Tage nach
+dem Senden bzw. der letzten Bearbeitung gelöscht (täglich um 04:00).
 
 ### `twitch-notifications.json`
 
