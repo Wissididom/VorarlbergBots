@@ -26,19 +26,13 @@ import Unmute from "./commands/unmute.ts";
 import UnsetUserBirthday from "./commands/unset-user-birthday.ts";
 import UserInfo from "./commands/userinfo.ts";
 import Warn from "./commands/warn.ts";
-import { Configurable, isEnabled } from "./features.ts";
 import {
-  GuildMember,
-  Interaction,
-  type RESTPostAPIApplicationCommandsJSONBody,
-} from "discord.js";
-
-type Command = Configurable & {
-  name: string;
-  permissions: bigint[];
-  registerObject: () => { toJSON(): RESTPostAPIApplicationCommandsJSONBody };
-  runInteraction: (interaction: Interaction, db: Database) => Promise<void>;
-};
+  type Command,
+  handleCommand,
+  toRegisterJSON,
+} from "./command-handler.ts";
+import { isEnabled } from "./features.ts";
+import type { Interaction } from "discord.js";
 
 const db = new Database();
 
@@ -76,36 +70,9 @@ const commands: Command[] = [
 ];
 
 export async function handleApplicationCommands(interaction: Interaction) {
-  if (interaction.isCommand()) {
-    const command = commands.find((c) => c.name === interaction.commandName);
-    // A disabled command may still be registered if the config has changed.
-    if (!command || !isEnabled(command)) {
-      console.error(`Unknown or disabled command: ${interaction.commandName}`);
-      return;
-    }
-    const { name, permissions, runInteraction } = command;
-    if (permissions.length < 1) {
-      return await runInteraction(interaction, db);
-    }
-    for (const permission of permissions) {
-      if (!interaction.channel) break;
-      if (!(interaction.member instanceof GuildMember)) break;
-      if (
-        !interaction.channel.isDMBased() &&
-        interaction.channel.permissionsFor(interaction.member).has(permission)
-      ) {
-        return await runInteraction(interaction, db);
-      }
-    }
-    return await interaction.reply({
-      content:
-        `Du hast keine Berechtigung für den Befehl ${name} in diesem Kanal oder auf diesem Server!`,
-    });
+  if (interaction.isChatInputCommand()) {
+    await handleCommand(commands, interaction, db);
   }
-  /*if (interaction.isAutocomplete()) {
-    const command = commands.find((c) => c.name === interaction.commandName);
-    return command?.runAutocomplete(interaction, db);
-  }*/
 }
 
 /** Names of the commands whose feature isn't configured. */
@@ -114,7 +81,5 @@ export function getDisabledCommands(): string[] {
 }
 
 export function getRegisterArray() {
-  return commands.filter(isEnabled).map((command) =>
-    command.registerObject().toJSON()
-  );
+  return commands.filter(isEnabled).map(toRegisterJSON);
 }
