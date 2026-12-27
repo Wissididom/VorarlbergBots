@@ -44,7 +44,7 @@ Optional: `./setup-hooks.sh` installiert einen Pre-Commit-Hook von
 
 Bei jedem Push auf `main` baut die CI Binaries für Linux und Windows und
 veröffentlicht sie im Release
-[`nightly-build`](https://github.com/Wissididom/LamaLianBot/releases/tag/nightly-build).
+[`nightly-build`](https://github.com/Wissididom/VorarlbergBots/releases/tag/nightly-build).
 `log-config.ts`, `bonbon-reminder.json` und `twitch-notifications.json` müssen
 im Arbeitsverzeichnis liegen, aus dem das Binary gestartet wird.
 
