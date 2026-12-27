@@ -18,6 +18,7 @@ import {
   getChannelTypeAsString,
   isIgnored,
 } from "../logging.ts";
+import { channelIdsOf } from "../log-rules.ts";
 import { fetchAuditLogEntry } from "../utils.ts";
 
 export default async function handleChannelUpdate(
@@ -29,7 +30,11 @@ export default async function handleChannelUpdate(
     Events.ChannelUpdate,
   );
   if (!logChannel) return; // Don't handle event, if logChannel is not set
-  if (await isIgnored(Events.ChannelUpdate, { channelIds: [newChannel.id] })) {
+  if (
+    await isIgnored(Events.ChannelUpdate, {
+      channelIds: channelIdsOf(newChannel),
+    })
+  ) {
     return;
   }
   if (oldChannel instanceof DMChannel || newChannel instanceof DMChannel) {

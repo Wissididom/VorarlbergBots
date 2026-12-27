@@ -180,17 +180,26 @@ Legt fest, in welche Kanäle die Server-Logs gehen. `loggingChannel` ist der
 Standardkanal. Jedes Event in `events` kann mit `channel` einen eigenen Kanal
 bekommen; `null` bedeutet Standardkanal.
 
-`ignoredChannels` und `ignoredRoles` (global oder pro Event) unterdrücken Logs
-zu bestimmten Kanälen bzw. Rollen:
+Drei Listen (global oder pro Event) unterdrücken Logs. Ist eine der betroffenen
+IDs gelistet, wird das Event nicht geloggt.
+
+`ignoredChannels`: Kanäle oder Kategorien samt ihren Kanälen und Threads
 
 - Kanal-Events (erstellt, gelöscht, bearbeitet): der Kanal selbst
 - Nachrichten-Events: der Kanal der Nachricht (bei Threads auch der
   übergeordnete Kanal)
 - Sprachkanal-Events: der alte und der neue Kanal
+
+`ignoredRoles`: Rollen, um die es im Event geht
+
 - Rollen-Events: die Rolle selbst
 - Mitglied bearbeitet: die hinzugefügten bzw. entfernten Rollen
 
-Ist eine der betroffenen IDs gelistet, wird das Event nicht geloggt.
+`ignoredMemberRoles`: Mitglieder, die eine dieser Rollen haben
+
+- Nachrichten-Events: der Autor der Nachricht
+- Sprachkanal-Events, Mitglied bearbeitet, Mitglied verlässt den Server: das
+  Mitglied selbst
 
 ### Geschützte Kanäle
 
@@ -210,7 +219,7 @@ Damit gelöschte und bearbeitete Nachrichten auch nach einem Neustart noch mit
 Inhalt geloggt werden können, speichert der Bot Nachrichtentexte in der
 Datenbank. Gespeichert wird nur, was auch geloggt würde: Nachrichten in Kanälen,
 für die `MessageDelete`, `MessageBulkDelete` oder `MessageUpdate` in
-`log-config.ts` aktiv ist und die nicht in `ignoredChannels` stehen. Eigene
+`log-config.ts` aktiv ist und die keine `ignored…`-Liste ausnimmt. Eigene
 Nachrichten des Bots und DMs werden nicht gespeichert. Einträge werden nach dem
 Loggen einer Löschung entfernt und spätestens `MESSAGE_RETENTION_DAYS` Tage nach
 dem Senden bzw. der letzten Bearbeitung gelöscht (täglich um 04:00).

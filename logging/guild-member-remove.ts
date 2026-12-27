@@ -6,7 +6,8 @@ import {
   GuildMember,
   PartialGuildMember,
 } from "discord.js";
-import { getChannelByEventName } from "../logging.ts";
+import { getChannelByEventName, isIgnored } from "../logging.ts";
+import { roleIdsOf } from "../log-rules.ts";
 import { fetchAuditLogEntry } from "../utils.ts";
 
 export default async function handleGuildMemberRemove(
@@ -17,6 +18,11 @@ export default async function handleGuildMemberRemove(
     Events.GuildMemberRemove,
   );
   if (!logChannel) return; // Don't handle event, if logChannel is not set
+  if (
+    await isIgnored(Events.GuildMemberRemove, {
+      memberRoleIds: roleIdsOf(member),
+    })
+  ) return;
   const joinedTimestamp = member.joinedTimestamp
     ? Math.floor(new Date(member.joinedTimestamp).getTime() / 1000)
     : null;

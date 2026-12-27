@@ -7,6 +7,7 @@ import {
   PartialMessage,
 } from "discord.js";
 import { getChannelByEventName, isIgnored } from "../logging.ts";
+import { channelIdsOf, roleIdsOf, truncate } from "../log-rules.ts";
 import { getDatabase } from "../commands.ts";
 
 export default async function handleMessageUpdate(
@@ -23,10 +24,8 @@ export default async function handleMessageUpdate(
   if (!logChannel) return; // Don't handle event, if logChannel is not set
   if (
     await isIgnored(Events.MessageUpdate, {
-      channelIds: [
-        newMessage.channelId,
-        newMessage.channel.isThread() ? newMessage.channel.parentId : null,
-      ],
+      channelIds: channelIdsOf(newMessage.channel),
+      memberRoleIds: roleIdsOf(newMessage.member),
     })
   ) return;
   const timestamp = Math.floor(
@@ -44,17 +43,20 @@ export default async function handleMessageUpdate(
     // Don't handle event if content is the same
     return;
   }
+  // Both together have to fit into the description (4096 characters).
+  const oldText = truncate(oldContent ?? "", 2000);
+  const newText = truncate(newMessage.content, 2000);
   let description;
   if (oldContent) {
     if (newMessage.content) {
       description =
-        `**alte Nachricht**:\n${oldContent}\n\n**neue Nachricht**:\n${newMessage.content}`;
+        `**alte Nachricht**:\n${oldText}\n\n**neue Nachricht**:\n${newText}`;
     } else {
-      description = `**alte Nachricht**:\n${oldContent}`;
+      description = `**alte Nachricht**:\n${oldText}`;
     }
   } else {
     if (newMessage.content) {
-      description = `**neue Nachricht**:\n${newMessage.content}`;
+      description = `**neue Nachricht**:\n${newText}`;
     } else {
       description = "**Beide Nachrichteninhalte sind leer**";
     }

@@ -7,6 +7,7 @@ import {
   PartialGuildMember,
 } from "discord.js";
 import { getChannelByEventName, isIgnored } from "../logging.ts";
+import { roleIdsOf, timeoutChange } from "../log-rules.ts";
 import { fetchAuditLogEntry } from "../utils.ts";
 
 export default async function handleGuildMemberUpdate(
@@ -18,6 +19,7 @@ export default async function handleGuildMemberUpdate(
     Events.GuildMemberUpdate,
   );
   if (!logChannel) return; // Don't handle event, if logChannel is not set
+  if (oldMember.partial) return; // The old values are unknown
   if (
     await isIgnored(Events.GuildMemberUpdate, {
       // Roles that were added or removed
@@ -27,6 +29,7 @@ export default async function handleGuildMemberUpdate(
       ].filter((id) =>
         oldMember.roles.cache.has(id) != newMember.roles.cache.has(id)
       ),
+      memberRoleIds: roleIdsOf(newMember),
     })
   ) return;
   const memberAvatarAttachment = new AttachmentBuilder(
@@ -158,21 +161,14 @@ export default async function handleGuildMemberUpdate(
       .setFooter({ text: `Nutzer-ID: ${newMember.id}` });
     shouldPost = true;
   }
-  if (
-    !oldMember.communicationDisabledUntil &&
-    newMember.communicationDisabledUntil
-  ) {
-    if (newMember.communicationDisabledUntil > new Date()) {
-      embed = addTimeout(newMember, embed);
-    } else {
-      embed = removeTimeout(newMember, embed);
-    }
-    shouldPost = true;
-  } else if (
-    oldMember.communicationDisabledUntil &&
-    !newMember.communicationDisabledUntil
-  ) {
-    embed = removeTimeout(newMember, embed);
+  const timeout = timeoutChange(
+    oldMember.communicationDisabledUntilTimestamp,
+    newMember.communicationDisabledUntilTimestamp,
+  );
+  if (timeout) {
+    embed = timeout == "added"
+      ? addTimeout(newMember, embed)
+      : removeTimeout(newMember, embed);
     shouldPost = true;
   }
   if (shouldPost) {

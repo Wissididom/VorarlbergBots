@@ -10,6 +10,7 @@ import {
 } from "discord.js";
 import { getDatabase } from "../commands.ts";
 import { getChannelByEventName, isIgnored } from "../logging.ts";
+import { channelIdsOf, roleIdsOf } from "../log-rules.ts";
 import { getTimezone } from "../utils.ts";
 import { formatDeletedMessage } from "./bulk-delete-text.ts";
 
@@ -24,12 +25,18 @@ export default async function handleMessageBulkDelete(
   if (!logChannel) return; // Don't handle event, if logChannel is not set
   if (
     await isIgnored(Events.MessageBulkDelete, {
-      channelIds: [channel.id, channel.isThread() ? channel.parentId : null],
+      channelIds: channelIdsOf(channel),
     })
   ) return;
-  const sorted = [...messages.values()].sort((a, b) =>
-    a.createdTimestamp - b.createdTimestamp
-  );
+  const sorted = [];
+  for (const message of messages.values()) {
+    const ignored = await isIgnored(Events.MessageBulkDelete, {
+      memberRoleIds: roleIdsOf(message.member),
+    });
+    if (!ignored) sorted.push(message);
+  }
+  if (sorted.length < 1) return;
+  sorted.sort((a, b) => a.createdTimestamp - b.createdTimestamp);
   const entries = sorted.map((message) => ({
     message,
     stored: message.partial
@@ -52,7 +59,7 @@ export default async function handleMessageBulkDelete(
             value: `<#${channel.id}> (${channel.name})`,
             inline: true,
           },
-          { name: "Anzahl", value: `${messages.size}`, inline: true },
+          { name: "Anzahl", value: `${sorted.length}`, inline: true },
           {
             name: "Davon mit unbekanntem Inhalt",
             value: `${unknown.length}`,

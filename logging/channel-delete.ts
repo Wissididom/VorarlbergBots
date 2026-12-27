@@ -10,6 +10,7 @@ import {
   getChannelTypeAsString,
   isIgnored,
 } from "../logging.ts";
+import { channelIdsOf } from "../log-rules.ts";
 import { fetchAuditLogEntry } from "../utils.ts";
 
 export default async function handleChannelDelete(
@@ -20,7 +21,9 @@ export default async function handleChannelDelete(
     Events.ChannelDelete,
   );
   if (!logChannel) return; // Don't handle event, if logChannel is not set
-  if (await isIgnored(Events.ChannelDelete, { channelIds: [channel.id] })) {
+  if (
+    await isIgnored(Events.ChannelDelete, { channelIds: channelIdsOf(channel) })
+  ) {
     return;
   }
   if (channel instanceof DMChannel) return;

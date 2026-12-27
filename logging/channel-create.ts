@@ -4,6 +4,7 @@ import {
   getChannelTypeAsString,
   isIgnored,
 } from "../logging.ts";
+import { channelIdsOf } from "../log-rules.ts";
 import { fetchAuditLogEntry } from "../utils.ts";
 
 export default async function handleChannelCreate(channel: GuildChannel) {
@@ -12,7 +13,9 @@ export default async function handleChannelCreate(channel: GuildChannel) {
     Events.ChannelCreate,
   );
   if (!logChannel) return; // Don't handle event, if logChannel is not set
-  if (await isIgnored(Events.ChannelCreate, { channelIds: [channel.id] })) {
+  if (
+    await isIgnored(Events.ChannelCreate, { channelIds: channelIdsOf(channel) })
+  ) {
     return;
   }
   const createdTimestamp = Math.floor(
