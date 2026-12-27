@@ -60,6 +60,69 @@ Optional: `./setup-hooks.sh` installiert einen Pre-Commit-Hook von
 [dotenvx](https://dotenvx.com/), der verhindert, dass eine unverschlüsselte
 `.env` committet wird.
 
+### Mehrere Instanzen auf einem Server
+
+Alle Instanzen teilen sich einen Checkout des Codes. Jede hat ein eigenes
+Verzeichnis, das zugleich ihr Arbeitsverzeichnis ist:
+
+```
+~/VorarlbergBots/                  # Code (git clone)
+~/VorarlbergBots-instances/
+  lamalian/
+    .env
+    log-config.ts
+    bonbon-reminder.json                       # nur falls benötigt
+    twitch-notifications.json                  # nur falls benötigt
+    database/sqlite.db                         # wird automatisch angelegt
+  tayajin/
+  risingpokeball/
+```
+
+**Einmalig** die systemd-Unit installieren. `sed` ersetzt dabei den Platzhalter
+`<user>` durch den aktuellen Benutzer. Liegt Deno nicht unter `~/.deno/bin/deno`
+(siehe `which deno`), den Pfad in der Unit anpassen.
+
+```sh
+cd ~/VorarlbergBots
+deno install
+sed "s/<user>/$USER/g" deploy/vorarlbergbots@.service | sudo tee /etc/systemd/system/vorarlbergbots@.service
+sudo systemctl daemon-reload
+```
+
+**Neue Instanz** (hier `lamalian`):
+
+```sh
+mkdir -p ~/VorarlbergBots-instances/lamalian
+cd ~/VorarlbergBots-instances/lamalian
+cp ../../VorarlbergBots/example.env .env
+cp ../../VorarlbergBots/log-config.example.ts log-config.ts
+chmod 600 .env
+# .env und log-config.ts anpassen, dann:
+deno run --env -ERWN ../../VorarlbergBots/main.ts register
+sudo systemctl enable --now vorarlbergbots@lamalian
+journalctl -u vorarlbergbots@lamalian -f
+```
+
+Beim Start steht im Log, mit welchem Bot und Server die Instanz verbunden ist
+und welche Funktionen aktiv sind. Ist der Bot nicht auf dem Server aus `GUILD`,
+beendet er sich, z. B. wenn Token und Server von verschiedenen Instanzen
+stammen. Bei Konfigurationsfehlern (Exit-Code 78) startet systemd ihn nicht neu.
+
+**Aktualisieren** (alle Instanzen):
+
+```sh
+cd ~/VorarlbergBots && git pull && deno install
+# Nur falls sich Commands geändert haben, in jedem Instanz-Verzeichnis:
+deno run --env -ERWN ../../VorarlbergBots/main.ts register
+sudo systemctl restart 'vorarlbergbots@*'
+```
+
+**Backup** der Datenbank im laufenden Betrieb (benötigt `sqlite3`):
+
+```sh
+sqlite3 database/sqlite.db ".backup 'backup-$(date +%F).db'"
+```
+
 ### Fertige Binaries
 
 Bei jedem Push auf `main` baut die CI Binaries für Linux und Windows und
@@ -87,7 +150,7 @@ und im selben Arbeitsverzeichnis):
 | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `DISCORD_TOKEN`                             | Token des Discord-Bots                                                                                                              |
 | `BOT_OWNER_USER_ID`                         | Discord-ID des Bot-Besitzers (für `/set-avatar`, `/set-banner`, `/set-username` u. a.)                                              |
-| `GUILD`                                     | ID des Servers, auf dem der Bot läuft                                                                                               |
+| `GUILD`                                     | ID des Servers, auf dem der Bot läuft (Pflicht)                                                                                     |
 | `TIMEZONE`                                  | Zeitzone für alle geplanten Aufgaben und Geburtstage, z. B. `Europe/Berlin` (früher `BIRTHDAY_TIMEZONE`, wird weiterhin akzeptiert) |
 | `ACTIVITY_NAME`                             | Status des Bots („Schaut … zu“), z. B. `twitch.tv/lamalian`; leer = kein Status                                                     |
 | `BIRTHDAY_WISHING_CHANNEL`                  | Kanal für Geburtstagsnachrichten                                                                                                    |

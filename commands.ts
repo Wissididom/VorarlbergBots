@@ -108,6 +108,11 @@ export async function handleApplicationCommands(interaction: Interaction) {
   }*/
 }
 
+/** Names of the commands whose feature isn't configured. */
+export function getDisabledCommands(): string[] {
+  return commands.filter((c) => !isEnabled(c)).map((c) => c.name);
+}
+
 export function getRegisterArray() {
   return commands.filter(isEnabled).map((command) =>
     command.registerObject().toJSON()

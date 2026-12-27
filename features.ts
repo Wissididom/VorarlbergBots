@@ -39,6 +39,27 @@ export function isLevellingEnabled(): boolean {
   return Deno.env.get("USE_LEVELLING")?.trim().toLowerCase() == "true";
 }
 
+/**
+ * Exit code for a wrong configuration (EX_CONFIG). The systemd unit doesn't
+ * restart the bot in this case, because that wouldn't change anything.
+ */
+export const EXIT_CONFIG = 78;
+
+/**
+ * Checks that the bot is on the server of its instance, to catch a token or
+ * GUILD of another instance. Returns an error message or null.
+ */
+export function checkGuild(
+  guildId: string | undefined,
+  joinedGuildIds: string[],
+): string | null {
+  if (!guildId?.trim()) return "GUILD is not set.";
+  if (!joinedGuildIds.includes(guildId)) {
+    return `The bot is not on the server ${guildId} (GUILD). Do DISCORD_TOKEN and GUILD belong to the same instance?`;
+  }
+  return null;
+}
+
 export function missingLevelling(): string[] {
   return isLevellingEnabled() ? [] : ["USE_LEVELLING=true"];
 }

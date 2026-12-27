@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {
+  checkGuild,
   isEnabled,
   isLevellingEnabled,
   missingEnv,
@@ -50,4 +51,11 @@ Deno.test("isLevellingEnabled: only for true", () => {
     if (previous == undefined) Deno.env.delete("USE_LEVELLING");
     else Deno.env.set("USE_LEVELLING", previous);
   }
+});
+
+Deno.test("checkGuild: the bot must be on the configured server", () => {
+  assert.equal(checkGuild("1", ["1", "2"]), null);
+  assert.match(checkGuild("3", ["1", "2"])!, /not on the server 3/);
+  assert.match(checkGuild("", ["1"])!, /not set/);
+  assert.match(checkGuild(undefined, ["1"])!, /not set/);
 });
