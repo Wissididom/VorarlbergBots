@@ -1,4 +1,5 @@
 import { EmbedBuilder, Interaction, SlashCommandBuilder } from "discord.js";
+import { formatBirthday } from "../birthday.ts";
 import Database from "../database/sqlite.ts";
 
 const exportObj = {
@@ -28,9 +29,7 @@ const exportObj = {
           embeds: [
             new EmbedBuilder().setDescription(
               `<@${user.id}>'s Geburtstag ist am \`${
-                birthday.day.toString().padStart(2, "0")
-              }.${birthday.month.toString().padStart(2, "0")}.${
-                birthday.year ? birthday.year : "????"
+                formatBirthday(birthday)
               }\`!`,
             ),
           ],

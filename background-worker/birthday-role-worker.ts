@@ -47,6 +47,15 @@ const exportObj = {
       console.warn("Birthday role not found.");
       return;
     }
+    // role.members only contains cached members. They are loaded on startup, so
+    // this is only needed if that failed. Discord limits how often this works.
+    if (guild.members.cache.size < guild.memberCount) {
+      try {
+        await guild.members.fetch();
+      } catch (err) {
+        console.warn("Failed to fetch all members:", err);
+      }
+    }
     const membersWithRole = getMembersArray(role.members);
     const birthdays = await db.getBirthdays();
     for (const birthday of birthdays) {

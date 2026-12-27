@@ -1,75 +1,41 @@
 import { DateTime } from "luxon";
 import { fetchMember, getTimezone } from "../utils.ts";
-import { ageInYear, isBirthdayOn } from "../birthday.ts";
+import { ageInYear, formatBirthdayMessage, isBirthdayOn } from "../birthday.ts";
 import { Client, GuildMember } from "discord.js";
 import Database from "../database/sqlite.ts";
 import { missingEnv, missingTimezone } from "../features.ts";
 
-function getBirthdayMessage(userId: string, age?: number): string | null {
-  const hasAge = typeof age === "number";
-  const template = Deno.env.get(
-    hasAge ? "BIRTHDAY_WISHING_MESSAGE_WITH_AGE" : "BIRTHDAY_WISHING_MESSAGE",
-  );
-  if (!template) return null;
-  let msg = template.replace("<mention>", `<@${userId}>`);
-  if (hasAge) msg = msg.replace("<age>", age.toString());
-  return msg.replace("\\n", "\n");
-}
-
-async function trySendBirthdayMessage(
+/**
+ * Sends the birthday message to BIRTHDAY_WISHING_CHANNEL, or to the user if
+ * that is "DM".
+ */
+export async function sendBirthdayMessage(
   client: Client,
   userId: string,
-  age?: number,
+  age: number | null,
 ) {
-  const channelId = Deno.env.get("BIRTHDAY_WISHING_CHANNEL");
-  if (!channelId) {
-    console.warn("Missing BIRTHDAY_WISHING_CHANNEL");
-    return;
-  }
-  const message = getBirthdayMessage(userId, age);
-  if (!message) {
+  const template = Deno.env.get(
+    age == null
+      ? "BIRTHDAY_WISHING_MESSAGE"
+      : "BIRTHDAY_WISHING_MESSAGE_WITH_AGE",
+  );
+  if (!template) {
     console.warn("Missing birthday message template");
     return;
   }
-  await sendMessage(client, channelId, userId, message);
-}
-
-async function sendMessage(
-  client: Client,
-  channelId: string | null,
-  userId: string | null,
-  message: string,
-) {
-  try {
-    if (channelId) {
-      const channel = await client.channels.fetch(channelId);
-      if (channel && channel.isTextBased() && "send" in channel) {
-        await channel.send({
-          content: message,
-          allowedMentions: { parse: [] },
-        });
-        return;
-      } else {
-        console.log("Channel is not text based");
-        return;
-      }
-    }
-    if (userId) {
-      const user = await client.users.fetch(userId);
-      if (user && "send" in user) {
-        await user.send({
-          content: message,
-          allowedMentions: { parse: [] },
-        });
-        return;
-      } else {
-        console.log("Couldn't send DM");
-        return;
-      }
-    }
-  } catch (err) {
-    console.log("Failed to send message:", err);
+  const channelId = Deno.env.get("BIRTHDAY_WISHING_CHANNEL")!.trim();
+  const target = channelId.toUpperCase() == "DM"
+    ? await client.users.fetch(userId)
+    : await client.channels.fetch(channelId);
+  if (!target || !("send" in target)) {
+    console.error(`Can't send birthday messages to channel ${channelId}`);
+    return;
   }
+  const ping = Deno.env.get("BIRTHDAY_PING")?.trim().toLowerCase() == "true";
+  await target.send({
+    content: formatBirthdayMessage(template, userId, age),
+    allowedMentions: ping ? { users: [userId] } : { parse: [] },
+  });
 }
 
 const exportObj = {
@@ -97,8 +63,19 @@ const exportObj = {
         console.log(`User ${birthday.userId} couldn't be found on server`);
         continue;
       }
-      const age = ageInYear(birthday, currentDate.year) ?? undefined;
-      await trySendBirthdayMessage(client, birthday.userId, age);
+      // One failed message, e.g. because of closed DMs, shouldn't stop the others.
+      try {
+        await sendBirthdayMessage(
+          client,
+          birthday.userId,
+          ageInYear(birthday, currentDate.year),
+        );
+      } catch (err) {
+        console.error(
+          `Failed to send birthday message for ${birthday.userId}:`,
+          err,
+        );
+      }
     }
   },
 };
