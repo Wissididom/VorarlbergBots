@@ -20,6 +20,7 @@ im Log, welche Hintergrundaufgaben übersprungen wurden und was dafür fehlt.
 | Honeypot                                                   | `HONEYPOT_CHANNEL`                                                                                    |
 | Geschützte Kanäle                                          | `DEP_ALLOWED_CHANNEL_IDS`                                                                             |
 | Twitch-Live-Benachrichtigungen                             | `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `twitch-notifications.json`                               |
+| YouTube-Benachrichtigungen                                 | `youtube-notifications.json`                                                                          |
 | Bonbon-Erinnerung im Twitch-Chat (`/bonbon-reminder-auth`) | `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `BONBON_REMINDER_HOURS`, `bonbon-reminder.json`           |
 
 Nach Änderungen an der Konfiguration den Bot neu starten und, falls dadurch
@@ -43,6 +44,7 @@ Commands dazukommen oder wegfallen, die Commands neu registrieren.
    cp log-config.example.ts log-config.ts
    cp bonbon-reminder.example.json bonbon-reminder.json   # nur für die Bonbon-Erinnerung
    cp twitch-notifications.example.json twitch-notifications.json   # nur für Live-Benachrichtigungen
+   cp youtube-notifications.example.json youtube-notifications.json   # nur für YouTube-Benachrichtigungen
    ```
    Danach die Werte in den Dateien anpassen (siehe unten).
 3. Slash-Commands bei Discord registrieren (einmalig und immer, wenn sich
@@ -74,6 +76,7 @@ Verzeichnis, das zugleich ihr Arbeitsverzeichnis ist:
     log-config.ts
     bonbon-reminder.json                       # nur falls benötigt
     twitch-notifications.json                  # nur falls benötigt
+    youtube-notifications.json                 # nur falls benötigt
     database/sqlite.db                         # wird automatisch angelegt
   tayajin/
   risingpokeball/
@@ -129,8 +132,8 @@ sqlite3 database/sqlite.db ".backup 'backup-$(date +%F).db'"
 Bei jedem Push auf `main` baut die CI Binaries für Linux und Windows und
 veröffentlicht sie im Release
 [`nightly-build`](https://github.com/Wissididom/VorarlbergBots/releases/tag/nightly-build).
-`log-config.ts`, `bonbon-reminder.json` und `twitch-notifications.json` müssen
-im Arbeitsverzeichnis liegen, aus dem das Binary gestartet wird.
+`log-config.ts` und die `.json`-Dateien der genutzten Funktionen müssen im
+Arbeitsverzeichnis liegen, aus dem das Binary gestartet wird.
 
 Das Binary liest **keine** `.env`-Datei. Die Variablen müssen in der Umgebung
 gesetzt sein, z. B. über `EnvironmentFile=` in einer systemd-Unit. Die Datenbank
@@ -240,6 +243,20 @@ Mehrere Einträge, auch für denselben Twitch-Kanal, sind möglich.
 Der Bot fragt alle 30 Sekunden bei Twitch nach und braucht dafür nur
 `TWITCH_CLIENT_ID` und `TWITCH_CLIENT_SECRET`. Nach einem Neustart werden
 Streams, die schon länger als 10 Minuten laufen, nicht erneut angekündigt.
+
+### `youtube-notifications.json`
+
+Liste von Benachrichtigungen über neue YouTube-Videos. Pro Eintrag: die ID des
+YouTube-Kanals (`youtubeChannelId`), die Discord-Kanal-ID (`discordChannelId`)
+und der Text (`message`) mit den Platzhaltern `{name}`, `{title}` und `{url}`.
+Rollen- und `@everyone`-Erwähnungen im Text pingen.
+
+Die Kanal-ID beginnt mit `UC` und ist nicht das `@Handle`. Sie steht auf der
+YouTube-Seite des Kanals unter „Mehr“ → „Kanal teilen“ → „Kanal-ID kopieren“.
+
+Der Bot fragt alle 5 Minuten den Feed des Kanals ab und braucht dafür keinen
+API-Schlüssel. Bei der ersten Abfrage merkt er sich die vorhandenen Videos, ohne
+sie anzukündigen. War er länger aus, holt er Videos der letzten 7 Tage nach.
 
 ### `bonbon-reminder.json`
 

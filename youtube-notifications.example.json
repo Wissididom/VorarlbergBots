@@ -1,0 +1,7 @@
+[
+  {
+    "youtubeChannelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
+    "discordChannelId": "1234567890",
+    "message": "<@&1234567890> Neues Video von {name}: **{title}**\n{url}"
+  }
+]
