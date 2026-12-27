@@ -1,3 +1,5 @@
+import { mkdirSync } from "node:fs";
+import { dirname } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import type { DateTime } from "luxon";
 
@@ -52,6 +54,8 @@ export default class Database {
   private db: DatabaseSync | null;
 
   constructor(path = "./database/sqlite.db") {
+    // Doesn't exist yet in the working directory of a new instance.
+    mkdirSync(dirname(path), { recursive: true });
     this.db = new DatabaseSync(path);
     console.log("Connected to the SQLite database.");
     this.db.exec(`

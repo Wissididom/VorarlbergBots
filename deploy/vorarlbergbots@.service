@@ -1,0 +1,23 @@
+# One instance per bot, e.g. vorarlbergbots@lamalian. The instance name is the
+# name of its directory. The placeholder for the user has to be replaced, see
+# "Mehrere Instanzen auf einem Server" in README.md.
+[Unit]
+Description=VorarlbergBots (%i)
+Wants=network-online.target
+After=network-online.target
+# Never give up, e.g. during a longer network outage
+StartLimitIntervalSec=0
+
+[Service]
+User=<user>
+WorkingDirectory=/home/<user>/VorarlbergBots-instances/%i
+# --env reads .env from the working directory
+ExecStart=/home/<user>/.deno/bin/deno run --env -ERWN /home/<user>/VorarlbergBots/main.ts
+Restart=on-failure
+# Discord allows 1000 logins per day and resets the token beyond that
+RestartSec=100
+# Wrong configuration, restarting wouldn't help
+RestartPreventExitStatus=78
+
+[Install]
+WantedBy=multi-user.target

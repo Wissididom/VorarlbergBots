@@ -9,7 +9,11 @@ import {
   Partials,
 } from "discord.js";
 
-import { getDatabase, handleApplicationCommands } from "./commands.ts";
+import {
+  getDatabase,
+  getDisabledCommands,
+  handleApplicationCommands,
+} from "./commands.ts";
 import { registerCommands } from "./setupCommands.ts";
 import { scheduleWorkers } from "./background-worker/background-worker.ts";
 import {
@@ -31,9 +35,15 @@ import {
   handleMessageUpdate,
   handleUserUpdate,
   handleVoiceStateUpdate,
+  loadLogConfig,
 } from "./logging.ts";
 import { handleLevelling } from "./levelling.ts";
-import { isLevellingEnabled } from "./features.ts";
+import {
+  checkGuild,
+  EXIT_CONFIG,
+  isLevellingEnabled,
+  missingEnv,
+} from "./features.ts";
 import { handleHoneypot } from "./honeypot.ts";
 import { rememberRemovedMember } from "./member-history.ts";
 import { forgetStoredMessage, storeMessage } from "./message-store.ts";
@@ -86,8 +96,33 @@ const client = new Client({
   ],
 });
 
-client.on(Events.ClientReady, () => {
+client.on(Events.ClientReady, async () => {
   console.log(`Logged in as ${client.user?.tag}`);
+  const guildId = Deno.env.get("GUILD");
+  const error = checkGuild(guildId, [...client.guilds.cache.keys()]);
+  if (error) {
+    console.error(error);
+    await getDatabase().close();
+    Deno.exit(EXIT_CONFIG);
+  }
+  console.log(`Server: ${client.guilds.cache.get(guildId!)?.name}`);
+  const others = client.guilds.cache.filter((guild) => guild.id != guildId);
+  if (others.size > 0) {
+    console.warn(
+      `The bot is also on other servers, but an instance is meant for one. Their logs and levels get mixed up: ${
+        others.map((guild) => `${guild.name} (${guild.id})`).join(", ")
+      }`,
+    );
+  }
+  console.log(
+    `Levelling: ${isLevellingEnabled() ? "on" : "off"}, honeypot: ${
+      missingEnv("HONEYPOT_CHANNEL").length == 0 ? "on" : "off"
+    }, log events: ${
+      (await loadLogConfig()).events.length
+    }, commands of unconfigured features: ${
+      getDisabledCommands().join(", ") || "none"
+    }`,
+  );
   const activityName = Deno.env.get("ACTIVITY_NAME")?.trim();
   if (activityName) {
     client.user?.setActivity({
@@ -199,10 +234,11 @@ if (Deno.args.length > 0 && Deno.args[0] != "register") {
   Deno.exit(1);
 }
 
-if (!Deno.env.has("DISCORD_TOKEN")) {
-  console.log(
+if (missingEnv("DISCORD_TOKEN").length > 0) {
+  console.error(
     "DISCORD_TOKEN not found! You must specify your Discord bot token as DISCORD_TOKEN environment variable or put it in a `.env` file.",
   );
+  Deno.exit(EXIT_CONFIG);
 } else if (Deno.args[0] == "register") {
   try {
     await registerCommands(Deno.env.get("DISCORD_TOKEN")!);
@@ -212,5 +248,16 @@ if (!Deno.env.has("DISCORD_TOKEN")) {
   }
   Deno.exit(0);
 } else {
-  client.login(Deno.env.get("DISCORD_TOKEN"));
+  await loadLogConfig(); // Exits if it is missing
+  try {
+    await client.login(Deno.env.get("DISCORD_TOKEN"));
+  } catch (err) {
+    console.error("Failed to log in:", err);
+    // Anything else, e.g. no network, may work after a restart.
+    const isConfigError = ["TokenInvalid", "DisallowedIntents"].includes(
+      (err as { code?: string }).code ?? "",
+    );
+    await getDatabase().close();
+    Deno.exit(isConfigError ? EXIT_CONFIG : 1);
+  }
 }

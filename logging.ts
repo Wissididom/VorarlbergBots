@@ -1,6 +1,7 @@
 import { ChannelType, Client, TextChannel } from "discord.js";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { EXIT_CONFIG } from "./features.ts";
 import { fileExists } from "./utils.ts";
 
 export { default as handleChannelCreate } from "./logging/channel-create.ts";
@@ -37,14 +38,14 @@ let logConfig: Promise<LogConfig> | undefined;
 // Loaded from the working directory rather than relative to this module, so
 // it also works in binaries built with `deno compile`: there a relative
 // import would look inside the binary, where log-config.ts doesn't exist.
-function loadLogConfig(): Promise<LogConfig> {
+export function loadLogConfig(): Promise<LogConfig> {
   logConfig ??= (async () => {
     const path = resolve("log-config.ts");
     if (!(await fileExists(path))) {
       console.error(
         "log-config.ts doesn't exist! Please copy log-config.example.ts to log-config.ts and adjust it's values!",
       );
-      Deno.exit(1);
+      Deno.exit(EXIT_CONFIG);
     }
     return (await import(pathToFileURL(path).href)).default;
   })();
