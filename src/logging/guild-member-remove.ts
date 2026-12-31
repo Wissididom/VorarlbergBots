@@ -1,0 +1,109 @@
+import {
+  AttachmentBuilder,
+  AuditLogEvent,
+  EmbedBuilder,
+  Events,
+  GuildMember,
+  type PartialGuildMember,
+} from "discord.js";
+import { getChannelByEventName, isIgnored } from "../logging.js";
+import { roleIdsOf } from "../log-rules.js";
+import { fetchAuditLogEntry } from "../utils.js";
+
+export default async function handleGuildMemberRemove(
+  member: GuildMember | PartialGuildMember,
+) {
+  const logChannel = await getChannelByEventName(
+    member.client,
+    Events.GuildMemberRemove,
+  );
+  if (!logChannel) return; // Don't handle event, if logChannel is not set
+  if (
+    await isIgnored(Events.GuildMemberRemove, {
+      memberRoleIds: roleIdsOf(member),
+    })
+  )
+    return;
+  const joinedTimestamp = member.joinedTimestamp
+    ? Math.floor(new Date(member.joinedTimestamp).getTime() / 1000)
+    : null;
+  const createdTimestamp = Math.floor(
+    new Date(member.user.createdTimestamp).getTime() / 1000,
+  );
+  const fields = [
+    {
+      name: "Server",
+      value: `${member.guild.name} (${member.guild.id})`,
+      inline: false,
+    },
+    {
+      name: "Server beigetreten",
+      value: joinedTimestamp
+        ? `<t:${joinedTimestamp}:F> (<t:${joinedTimestamp}:R>)`
+        : "N/A",
+      inline: false,
+    },
+    {
+      name: "Account erstellt",
+      value: `<t:${createdTimestamp}:F> (<t:${createdTimestamp}:R>)`,
+      inline: false,
+    },
+    {
+      name: "Rollen",
+      value:
+        member.roles.cache
+          .filter((role) => role.name != "@everyone")
+          .map((role) => `<@&${role.id}>`)
+          .join(", ") || "Keine",
+      inline: false,
+    },
+  ];
+  const kicker = await fetchKicker(member);
+  let footer;
+  if (kicker) {
+    footer = `Nutzer-ID: ${member.id}; Moderator-ID: ${
+      kicker ? kicker.id : "N/A"
+    }`;
+    fields.push({
+      name: "Moderator",
+      value: `<@${kicker.id}> (\`${kicker.displayName}\` - \`${kicker.username}\`)`,
+      inline: true,
+    });
+  } else {
+    footer = `Nutzer-ID: ${member.id}`;
+  }
+  const memberAvatarAttachment = new AttachmentBuilder(
+    member.displayAvatarURL(),
+    { name: "avatar.gif" },
+  );
+  await logChannel.send({
+    embeds: [
+      new EmbedBuilder()
+        .setTitle(`Mitglied ${kicker ? "gekickt" : "verlassen"}`)
+        .setDescription(
+          `<@${member.id}> ${member.displayName} (${member.user.username})`,
+        )
+        .setThumbnail("attachment://avatar.gif")
+        .setFields(fields)
+        .setFooter({
+          text: footer,
+        })
+        .setTimestamp(),
+    ],
+    files: [memberAvatarAttachment],
+  });
+}
+
+async function fetchKicker(member: GuildMember | PartialGuildMember) {
+  const kickLog = await fetchAuditLogEntry(
+    member.guild,
+    AuditLogEvent.MemberKick,
+    member.id,
+  );
+  // No matching kick, or the kick happened before the member (re)joined:
+  // they most likely left on their own.
+  if (!kickLog || !member.joinedAt || kickLog.createdAt < member.joinedAt) {
+    return null;
+  }
+  return kickLog.executor;
+}

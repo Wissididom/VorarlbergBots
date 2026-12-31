@@ -12,7 +12,7 @@ StartLimitIntervalSec=0
 User=<user>
 WorkingDirectory=/home/<user>/VorarlbergBots-instances/%i
 # Reads .env from the working directory
-ExecStart=/usr/bin/node --env-file-if-exists=.env /home/<user>/VorarlbergBots/main.ts
+ExecStart=/usr/bin/node --env-file-if-exists=.env /home/<user>/VorarlbergBots/build/main.js
 Restart=on-failure
 # Discord allows 1000 logins per day and resets the token beyond that
 RestartSec=100
