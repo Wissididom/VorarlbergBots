@@ -15,16 +15,15 @@
   "engines": {
     "node": ">=24"
   },
-  "main": "main.ts",
+  "main": "build/main.js",
   "scripts": {
-    "start": "node --env-file-if-exists=.env main.ts",
-    "dev": "node --env-file-if-exists=.env --watch main.ts",
-    "register": "node --env-file-if-exists=.env main.ts register",
+    "start": "npm run build:js && node --env-file-if-exists=.env build/main.js",
+    "register": "npm run build:js && node --env-file-if-exists=.env build/main.js register",
+    "build:js": "node -e \"process.getBuiltinModule('fs').rmSync('build', { recursive: true, force: true })\" && tsc",
     "format": "prettier --write .",
     "check-format": "prettier --check .",
-    "check-types": "tsc",
-    "lint": "oxlint --type-aware --deny-warnings",
-    "test": "node --test"
+    "lint": "oxlint --type-aware --deny-warnings src test",
+    "test": "node -e \"process.getBuiltinModule('fs').rmSync('build-test', { recursive: true, force: true })\" && tsc -p test && node --test \"build-test/test/**/*.test.js\""
   },
   "dependencies": {
     "discord.js": "^14.29.0",

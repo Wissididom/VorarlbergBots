@@ -1,0 +1,9 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "sourceRoot": "..",
+    "outDir": "../build-test"
+  },
+  "include": ["../src", ".", "../log-config.example.ts"]
+}

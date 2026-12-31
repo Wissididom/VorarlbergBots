@@ -56,10 +56,10 @@ Commands dazukommen oder wegfallen, die Commands neu registrieren.
    ```
 4. Bot starten:
    ```sh
-   npm start   # oder: npm run dev (startet bei Änderungen neu)
+   npm start
    ```
 
-Node führt die TypeScript-Dateien direkt aus, ein Build-Schritt ist nicht nötig.
+Beide Befehle kompilieren den Code vorher nach `build/`.
 `--env-file-if-exists=.env` (in den npm-Skripten enthalten) lädt die `.env` aus
 dem Arbeitsverzeichnis.
 
@@ -92,7 +92,7 @@ Verzeichnis, das zugleich ihr Arbeitsverzeichnis ist:
 
 ```sh
 cd ~/VorarlbergBots
-npm ci --omit=dev
+npm ci && npm run build:js
 sed "s/<user>/$USER/g" deploy/vorarlbergbots@.service | sudo tee /etc/systemd/system/vorarlbergbots@.service
 sudo systemctl daemon-reload
 ```
@@ -106,7 +106,7 @@ cp ../../VorarlbergBots/example.env .env
 cp ../../VorarlbergBots/log-config.example.ts log-config.ts
 chmod 600 .env
 # .env und log-config.ts anpassen, dann:
-node --env-file=.env ../../VorarlbergBots/main.ts register
+node --env-file=.env ../../VorarlbergBots/build/main.js register
 sudo systemctl enable --now vorarlbergbots@lamalian
 journalctl -u vorarlbergbots@lamalian -f
 ```
@@ -119,9 +119,9 @@ stammen. Bei Konfigurationsfehlern (Exit-Code 78) startet systemd ihn nicht neu.
 **Aktualisieren** (alle Instanzen):
 
 ```sh
-cd ~/VorarlbergBots && git pull && npm ci --omit=dev
+cd ~/VorarlbergBots && git pull && npm ci && npm run build:js
 # Nur falls sich Commands geändert haben, in jedem Instanz-Verzeichnis:
-node --env-file=.env ../../VorarlbergBots/main.ts register
+node --env-file=.env ../../VorarlbergBots/build/main.js register
 sudo systemctl restart 'vorarlbergbots@*'
 ```
 
@@ -142,8 +142,8 @@ im Arbeitsverzeichnis liegen, aus dem der Bot gestartet wird. Die Datenbank wird
 dort unter `./database/sqlite.db` angelegt.
 
 ```sh
-node --env-file=.env <Pfad zum entpackten Paket>/main.ts register
-node --env-file=.env <Pfad zum entpackten Paket>/main.ts
+node --env-file=.env <Pfad zum entpackten Paket>/build/main.js register
+node --env-file=.env <Pfad zum entpackten Paket>/build/main.js
 ```
 
 ## Konfiguration
@@ -270,7 +270,8 @@ Streamer- und Chatter-Account müssen die App einmal autorisieren. Die Links
 dafür gibt `/bonbon-reminder-auth` aus. Mit
 
 ```sh
-node --env-file=.env get-authorized-user-scopes.ts
+npm run build:js
+node --env-file=.env build/get-authorized-user-scopes.js
 ```
 
 lässt sich prüfen, welche Accounts welche Berechtigungen erteilt haben.
@@ -280,18 +281,18 @@ lässt sich prüfen, welche Accounts welche Berechtigungen erteilt haben.
 ```sh
 npm run format        # Formatierung
 npm run lint          # Linting
-npm run check-types   # Typprüfung
+npm run build:js      # Kompilieren nach build/ (inkl. Typprüfung)
 npm test
 ```
 
 Die CI prüft Formatierung, Linting, Typen und Tests bei jedem Pull Request.
 
-Node entfernt beim Start nur die Typen. Deshalb müssen Typen mit `import type`
-bzw. `type` importiert werden, und Syntax wie `enum` funktioniert nicht
-(`npm run check-types` meldet beides).
+Der Code liegt in `src/`, die Tests in `test/`. Nur `log-config.ts` wird nicht
+kompiliert, sondern von Node direkt geladen. Syntax wie `enum` funktioniert dort
+deshalb nicht.
 
-Neue Commands kommen nach `commands/` und werden in `commands.ts` im Array
-`commands` eingetragen. Hintergrundaufgaben kommen nach `background-worker/` und
-werden in `background-worker/background-worker.ts` eingetragen. Braucht etwas
-davon Konfiguration, listet `missingConfig` auf, was fehlt (siehe
-`features.ts`).
+Neue Commands kommen nach `src/commands/` und werden in `src/commands.ts` im
+Array `commands` eingetragen. Hintergrundaufgaben kommen nach
+`src/background-worker/` und werden in
+`src/background-worker/background-worker.ts` eingetragen. Braucht etwas davon
+Konfiguration, listet `missingConfig` auf, was fehlt (siehe `src/features.ts`).

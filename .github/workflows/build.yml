@@ -28,10 +28,16 @@ jobs:
           node-version: 26.x
       - name: Install dependencies
         run: |
-          npm ci --omit=dev
+          npm ci
+      - name: Compile
+        run: |
+          npm run build:js
+      - name: Remove development dependencies
+        run: |
+          npm prune --omit=dev
       - name: Compress
         run: |
-          zip -qr VorarlbergBots.zip . -x '.git/*' '.github/*' '*_test.ts'
+          zip -qr VorarlbergBots.zip build node_modules package.json README.md *example*
       - name: Upload artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
