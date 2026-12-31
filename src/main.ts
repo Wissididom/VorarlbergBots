@@ -109,7 +109,7 @@ const client = new Client({
 client.on(Events.ClientReady, async (readyClient) => {
   console.log(`Logged in as ${readyClient.user.tag}`);
   const guildId = process.env.GUILD;
-  const error = checkGuild(guildId, [...client.guilds.cache.keys()]);
+  const error = checkGuild(guildId, [...readyClient.guilds.cache.keys()]);
   if (error) {
     console.error(error);
     await getDatabase().close();
