@@ -12,6 +12,7 @@ import {
 import {
   getDatabase,
   getDisabledCommands,
+  getRegisterArray,
   handleApplicationCommands,
 } from "./commands.js";
 import { registerCommands } from "./setupCommands.js";
@@ -45,6 +46,7 @@ import {
   isLevellingEnabled,
   missingEnv,
 } from "./features.js";
+import { syncCommands } from "./command-sync.js";
 import { handleHoneypot } from "./honeypot.js";
 import {
   handleProtectedChannel,
@@ -104,19 +106,19 @@ const client = new Client({
   ],
 });
 
-client.on(Events.ClientReady, async () => {
-  console.log(`Logged in as ${client.user?.tag}`);
+client.on(Events.ClientReady, async (readyClient) => {
+  console.log(`Logged in as ${readyClient.user.tag}`);
   const guildId = process.env.GUILD;
-  const error = checkGuild(guildId, [...client.guilds.cache.keys()]);
+  const error = checkGuild(guildId, [...readyClient.guilds.cache.keys()]);
   if (error) {
     console.error(error);
     await getDatabase().close();
     process.exit(EXIT_CONFIG);
   }
-  const guild = client.guilds.cache.get(guildId!)!; // Checked above
+  const guild = readyClient.guilds.cache.get(guildId!)!; // Checked above
   console.log(`Server: ${guild.name}`);
   // Also catches servers the bot was added to while it was offline.
-  for (const joined of client.guilds.cache.values()) {
+  for (const joined of readyClient.guilds.cache.values()) {
     await leaveOtherServer(joined);
   }
   console.log(
@@ -130,12 +132,17 @@ client.on(Events.ClientReady, async () => {
   );
   const activityName = process.env.ACTIVITY_NAME?.trim();
   if (activityName) {
-    client.user?.setActivity({
+    readyClient.user.setActivity({
       name: activityName,
       type: ActivityType.Watching,
     });
   }
-  scheduleWorkers(client, getDatabase());
+  scheduleWorkers(readyClient, getDatabase());
+  await syncCommands(
+    readyClient.rest,
+    readyClient.application.id,
+    getRegisterArray(),
+  );
   // Load every member once, so leave/kick/ban logs always know a member's
   // roles and join date. discord.js keeps the cache up to date afterwards.
   guild.members
