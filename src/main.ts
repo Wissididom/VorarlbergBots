@@ -12,6 +12,7 @@ import {
 import {
   getDatabase,
   getDisabledCommands,
+  getRegisterArray,
   handleApplicationCommands,
 } from "./commands.js";
 import { registerCommands } from "./setupCommands.js";
@@ -45,6 +46,7 @@ import {
   isLevellingEnabled,
   missingEnv,
 } from "./features.js";
+import { syncCommands } from "./command-sync.js";
 import { handleHoneypot } from "./honeypot.js";
 import {
   handleProtectedChannel,
@@ -104,7 +106,7 @@ const client = new Client({
   ],
 });
 
-client.on(Events.ClientReady, async () => {
+client.on(Events.ClientReady, async (readyClient) => {
   console.log(`Logged in as ${client.user?.tag}`);
   const guildId = process.env.GUILD;
   const error = checkGuild(guildId, [...client.guilds.cache.keys()]);
@@ -136,6 +138,11 @@ client.on(Events.ClientReady, async () => {
     });
   }
   scheduleWorkers(client, getDatabase());
+  await syncCommands(
+    readyClient.rest,
+    readyClient.application.id,
+    getRegisterArray(),
+  );
   // Load every member once, so leave/kick/ban logs always know a member's
   // roles and join date. discord.js keeps the cache up to date afterwards.
   guild.members

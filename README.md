@@ -25,8 +25,8 @@ im Log, welche Hintergrundaufgaben übersprungen wurden und was dafür fehlt.
 | YouTube-Benachrichtigungen                                 | `youtube-notifications.json`                                                                          |
 | Bonbon-Erinnerung im Twitch-Chat (`/bonbon-reminder-auth`) | `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `BONBON_REMINDER_HOURS`, `bonbon-reminder.json`           |
 
-Nach Änderungen an der Konfiguration den Bot neu starten und, falls dadurch
-Commands dazukommen oder wegfallen, die Commands neu registrieren.
+Nach Änderungen an der Konfiguration den Bot neu starten. Kommen dadurch Commands
+dazu oder fallen weg, aktualisiert er sie dabei bei Discord.
 
 ## Voraussetzungen
 
@@ -49,15 +49,15 @@ Commands dazukommen oder wegfallen, die Commands neu registrieren.
    cp youtube-notifications.example.json youtube-notifications.json   # nur für YouTube-Benachrichtigungen
    ```
    Danach die Werte in den Dateien anpassen (siehe unten).
-3. Slash-Commands bei Discord registrieren (einmalig und immer, wenn sich
-   Commands ändern):
-   ```sh
-   npm run register
-   ```
-4. Bot starten:
+3. Bot starten:
    ```sh
    npm start
    ```
+
+Die Slash-Commands registriert der Bot beim Start selbst, wenn sie sich von denen
+bei Discord unterscheiden. Schlägt das fehl, steht der Fehler im
+Log und der Bot läuft mit den bisherigen Commands weiter. `npm run register`
+registriert sie von Hand.
 
 Beide Befehle kompilieren den Code vorher nach `build/`.
 `--env-file-if-exists=.env` (in den npm-Skripten enthalten) lädt die `.env` aus
@@ -106,7 +106,6 @@ cp ../../VorarlbergBots/example.env .env
 cp ../../VorarlbergBots/log-config.example.ts log-config.ts
 chmod 600 .env
 # .env und log-config.ts anpassen, dann:
-node --env-file=.env ../../VorarlbergBots/build/main.js register
 sudo systemctl enable --now vorarlbergbots@lamalian
 journalctl -u vorarlbergbots@lamalian -f
 ```
@@ -120,8 +119,6 @@ stammen. Bei Konfigurationsfehlern (Exit-Code 78) startet systemd ihn nicht neu.
 
 ```sh
 cd ~/VorarlbergBots && git pull && npm ci && npm run build:js
-# Nur falls sich Commands geändert haben, in jedem Instanz-Verzeichnis:
-node --env-file=.env ../../VorarlbergBots/build/main.js register
 sudo systemctl restart 'vorarlbergbots@*'
 ```
 
@@ -142,7 +139,6 @@ im Arbeitsverzeichnis liegen, aus dem der Bot gestartet wird. Die Datenbank wird
 dort unter `./database/sqlite.db` angelegt.
 
 ```sh
-node --env-file=.env <Pfad zum entpackten Paket>/build/main.js register
 node --env-file=.env <Pfad zum entpackten Paket>/build/main.js
 ```
 
