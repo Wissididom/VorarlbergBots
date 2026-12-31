@@ -155,10 +155,11 @@ client.on(Events.MessageCreate, async (msg: Message) => {
     console.error(`Failed to store message ${msg.id}:`, err)
   );
   if (msg.author.system || msg.author.bot) return;
-  const honeypotChannelId = Deno.env.get("HONEYPOT_CHANNEL");
-  if (honeypotChannelId && await handleHoneypot(msg, honeypotChannelId)) {
-    return; // Don't repost the message or give XP for it
-  }
+  const honeypotTriggered = await handleHoneypot(msg, {
+    channelId: Deno.env.get("HONEYPOT_CHANNEL"),
+    logChannelId: Deno.env.get("HONEYPOT_LOG_CHANNEL"),
+  });
+  if (honeypotTriggered) return; // Don't repost the message or give XP for it
   // One of them failing must not affect the other.
   try {
     await handleProtectedChannel(msg);
