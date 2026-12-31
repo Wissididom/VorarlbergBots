@@ -28,7 +28,7 @@ Commands dazukommen oder wegfallen, die Commands neu registrieren.
 
 ## Voraussetzungen
 
-- [Deno](https://deno.com/) 2.x
+- [Node.js](https://nodejs.org/) 24 oder neuer
 - Ein Discord-Bot mit den privilegierten Intents **Server Members** und
   **Message Content**
 
@@ -36,7 +36,7 @@ Commands dazukommen oder wegfallen, die Commands neu registrieren.
 
 1. Abhängigkeiten installieren:
    ```sh
-   deno install
+   npm ci
    ```
 2. Konfiguration anlegen:
    ```sh
@@ -50,14 +50,16 @@ Commands dazukommen oder wegfallen, die Commands neu registrieren.
 3. Slash-Commands bei Discord registrieren (einmalig und immer, wenn sich
    Commands ändern):
    ```sh
-   deno task register
+   npm run register
    ```
 4. Bot starten:
    ```sh
-   deno task start   # oder: deno task dev (startet bei Änderungen neu)
+   npm start   # oder: npm run dev (startet bei Änderungen neu)
    ```
 
-`--env` lädt die `.env` aus dem Arbeitsverzeichnis.
+Node führt die TypeScript-Dateien direkt aus, ein Build-Schritt ist nicht nötig.
+`--env-file-if-exists=.env` (in den npm-Skripten enthalten) lädt die `.env` aus
+dem Arbeitsverzeichnis.
 
 Optional: `./setup-hooks.sh` installiert einen Pre-Commit-Hook von
 [dotenvx](https://dotenvx.com/), der verhindert, dass eine unverschlüsselte
@@ -83,12 +85,12 @@ Verzeichnis, das zugleich ihr Arbeitsverzeichnis ist:
 ```
 
 **Einmalig** die systemd-Unit installieren. `sed` ersetzt dabei den Platzhalter
-`<user>` durch den aktuellen Benutzer. Liegt Deno nicht unter `~/.deno/bin/deno`
-(siehe `which deno`), den Pfad in der Unit anpassen.
+`<user>` durch den aktuellen Benutzer. Liegt Node nicht unter `/usr/bin/node`
+(siehe `which node`), den Pfad in der Unit anpassen.
 
 ```sh
 cd ~/VorarlbergBots
-deno install
+npm ci --omit=dev
 sed "s/<user>/$USER/g" deploy/vorarlbergbots@.service | sudo tee /etc/systemd/system/vorarlbergbots@.service
 sudo systemctl daemon-reload
 ```
@@ -102,7 +104,7 @@ cp ../../VorarlbergBots/example.env .env
 cp ../../VorarlbergBots/log-config.example.ts log-config.ts
 chmod 600 .env
 # .env und log-config.ts anpassen, dann:
-deno run --env -ERWN ../../VorarlbergBots/main.ts register
+node --env-file=.env ../../VorarlbergBots/main.ts register
 sudo systemctl enable --now vorarlbergbots@lamalian
 journalctl -u vorarlbergbots@lamalian -f
 ```
@@ -115,9 +117,9 @@ stammen. Bei Konfigurationsfehlern (Exit-Code 78) startet systemd ihn nicht neu.
 **Aktualisieren** (alle Instanzen):
 
 ```sh
-cd ~/VorarlbergBots && git pull && deno install
+cd ~/VorarlbergBots && git pull && npm ci --omit=dev
 # Nur falls sich Commands geändert haben, in jedem Instanz-Verzeichnis:
-deno run --env -ERWN ../../VorarlbergBots/main.ts register
+node --env-file=.env ../../VorarlbergBots/main.ts register
 sudo systemctl restart 'vorarlbergbots@*'
 ```
 
@@ -127,23 +129,19 @@ sudo systemctl restart 'vorarlbergbots@*'
 sqlite3 database/sqlite.db ".backup 'backup-$(date +%F).db'"
 ```
 
-### Fertige Binaries
+### Fertiges Paket
 
-Bei jedem Push auf `main` baut die CI Binaries für Linux und Windows und
-veröffentlicht sie im Release
+Bei jedem Push auf `main` baut die CI `VorarlbergBots.zip` und veröffentlicht es
+im Release
 [`nightly-build`](https://github.com/Wissididom/VorarlbergBots/releases/tag/nightly-build).
-`log-config.ts` und die `.json`-Dateien der genutzten Funktionen müssen im
-Arbeitsverzeichnis liegen, aus dem das Binary gestartet wird.
-
-Das Binary liest **keine** `.env`-Datei. Die Variablen müssen in der Umgebung
-gesetzt sein, z. B. über `EnvironmentFile=` in einer systemd-Unit. Die Datenbank
-wird unter `./database/sqlite.db` angelegt.
-
-Auch das Binary kann die Slash-Commands registrieren (mit denselben Variablen
-und im selben Arbeitsverzeichnis):
+Es enthält den Code samt Abhängigkeiten, benötigt wird nur noch Node.js.
+`.env`, `log-config.ts` und die `.json`-Dateien der genutzten Funktionen müssen
+im Arbeitsverzeichnis liegen, aus dem der Bot gestartet wird. Die Datenbank wird
+dort unter `./database/sqlite.db` angelegt.
 
 ```sh
-./VorarlbergBots-Linux register
+node --env-file=.env <Pfad zum entpackten Paket>/main.ts register
+node --env-file=.env <Pfad zum entpackten Paket>/main.ts
 ```
 
 ## Konfiguration
@@ -270,7 +268,7 @@ Streamer- und Chatter-Account müssen die App einmal autorisieren. Die Links
 dafür gibt `/bonbon-reminder-auth` aus. Mit
 
 ```sh
-deno run --env -ERN get-authorized-user-scopes.ts
+node --env-file=.env get-authorized-user-scopes.ts
 ```
 
 lässt sich prüfen, welche Accounts welche Berechtigungen erteilt haben.
@@ -278,13 +276,17 @@ lässt sich prüfen, welche Accounts welche Berechtigungen erteilt haben.
 ## Entwicklung
 
 ```sh
-deno fmt     # Formatierung
-deno lint    # Linting
-deno check main.ts
-deno task test
+npm run format        # Formatierung
+npm run lint          # Linting
+npm run check-types   # Typprüfung
+npm test
 ```
 
-Die CI prüft Formatierung, Linting und Tests bei jedem Pull Request.
+Die CI prüft Formatierung, Linting, Typen und Tests bei jedem Pull Request.
+
+Node entfernt beim Start nur die Typen. Deshalb müssen Typen mit `import type`
+bzw. `type` importiert werden, und Syntax wie `enum` funktioniert nicht
+(`npm run check-types` meldet beides).
 
 Neue Commands kommen nach `commands/` und werden in `commands.ts` im Array
 `commands` eingetragen. Hintergrundaufgaben kommen nach `background-worker/` und

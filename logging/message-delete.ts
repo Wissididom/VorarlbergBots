@@ -3,8 +3,8 @@ import {
   EmbedBuilder,
   Events,
   Message,
-  OmitPartialGroupDMChannel,
-  PartialMessage,
+  type OmitPartialGroupDMChannel,
+  type PartialMessage,
 } from "discord.js";
 import { getChannelByEventName, isIgnored } from "../logging.ts";
 import { channelIdsOf, roleIdsOf, truncate } from "../log-rules.ts";
@@ -23,7 +23,8 @@ export default async function handleMessageDelete(
       channelIds: channelIdsOf(message.channel),
       memberRoleIds: roleIdsOf(message.member),
     })
-  ) return;
+  )
+    return;
   const timestamp = Math.floor(
     new Date(message.createdTimestamp).getTime() / 1000,
   );
@@ -32,15 +33,16 @@ export default async function handleMessageDelete(
     ? undefined
     : getDatabase().getStoredMessage(message.id);
   const content = message.content || stored?.content;
-  const authorUser = message.author ??
+  const authorUser =
+    message.author ??
     (stored
       ? await message.client.users.fetch(stored.authorId).catch(() => null)
       : null);
   const author = message.member
     ? `<@${message.member.id}> (\`${message.member.displayName}\` - \`${message.member.user.username}\`)`
     : authorUser
-    ? `<@${authorUser.id}> (\`${authorUser.displayName}\` - \`${authorUser.username}\`)`
-    : "N/A";
+      ? `<@${authorUser.id}> (\`${authorUser.displayName}\` - \`${authorUser.username}\`)`
+      : "N/A";
   let memberAvatarAttachment = null;
   if (message.member) {
     memberAvatarAttachment = new AttachmentBuilder(

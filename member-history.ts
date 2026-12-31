@@ -21,12 +21,12 @@ export function rememberRemovedMember(
     joinedTimestamp: member.joinedTimestamp,
     roleIds: roleIdsOf(member),
   });
-  Deno.unrefTimer(setTimeout(() => recentlyRemoved.delete(key), REMEMBER_MS));
+  // Doesn't keep the process running
+  setTimeout(() => recentlyRemoved.delete(key), REMEMBER_MS).unref();
 }
 
 export type Membership =
-  | ({ wasMember: true } & RemovedMember)
-  | { wasMember: false };
+  ({ wasMember: true } & RemovedMember) | { wasMember: false };
 
 /**
  * Whether `userId` was a member of `guild` when they were banned. If the

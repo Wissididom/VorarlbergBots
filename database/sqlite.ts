@@ -75,7 +75,8 @@ export default class Database {
   }
 
   getBirthday(userId: string): Birthday | undefined {
-    return this.conn.prepare("SELECT * FROM birthdays WHERE userId = ?;")
+    return this.conn
+      .prepare("SELECT * FROM birthdays WHERE userId = ?;")
       .get(userId) as Birthday | undefined;
   }
 
@@ -83,15 +84,12 @@ export default class Database {
     return this.conn.prepare("SELECT * FROM birthdays;").all() as Birthday[];
   }
 
-  setBirthday(
-    userId: string,
-    year: number | null,
-    month: number,
-    day: number,
-  ) {
-    this.conn.prepare(
-      "INSERT INTO birthdays (userId, year, month, day) VALUES (?, ?, ?, ?) ON CONFLICT (userId) DO UPDATE SET year = excluded.year, month = excluded.month, day = excluded.day;",
-    ).run(userId, year, month, day);
+  setBirthday(userId: string, year: number | null, month: number, day: number) {
+    this.conn
+      .prepare(
+        "INSERT INTO birthdays (userId, year, month, day) VALUES (?, ?, ?, ?) ON CONFLICT (userId) DO UPDATE SET year = excluded.year, month = excluded.month, day = excluded.day;",
+      )
+      .run(userId, year, month, day);
   }
 
   deleteBirthday(userId: string) {
@@ -100,11 +98,12 @@ export default class Database {
 
   getLevelling(userId: string | null = null): Levelling[] {
     if (userId) {
-      return this.conn.prepare(
-        "SELECT * FROM levelling WHERE userId = ? ORDER BY xp DESC;",
-      ).all(userId) as Levelling[];
+      return this.conn
+        .prepare("SELECT * FROM levelling WHERE userId = ? ORDER BY xp DESC;")
+        .all(userId) as Levelling[];
     }
-    return this.conn.prepare("SELECT * FROM levelling ORDER BY xp DESC;")
+    return this.conn
+      .prepare("SELECT * FROM levelling ORDER BY xp DESC;")
       .all() as Levelling[];
   }
 
@@ -123,9 +122,11 @@ export default class Database {
     lvl: number,
     nextLvlXp: number,
   ) {
-    this.conn.prepare(
-      "INSERT INTO levelling (userId, lastMessageTimestamp, xp, lvl, nextLvlXp) VALUES (?, ?, ?, ?, ?) ON CONFLICT(userId) DO UPDATE SET lastMessageTimestamp = excluded.lastMessageTimestamp, xp = excluded.xp, lvl = excluded.lvl, nextLvlXp = excluded.nextLvlXp;",
-    ).run(userId, lastMessageTimestamp, xp, lvl, nextLvlXp);
+    this.conn
+      .prepare(
+        "INSERT INTO levelling (userId, lastMessageTimestamp, xp, lvl, nextLvlXp) VALUES (?, ?, ?, ?, ?) ON CONFLICT(userId) DO UPDATE SET lastMessageTimestamp = excluded.lastMessageTimestamp, xp = excluded.xp, lvl = excluded.lvl, nextLvlXp = excluded.nextLvlXp;",
+      )
+      .run(userId, lastMessageTimestamp, xp, lvl, nextLvlXp);
   }
 
   /**
@@ -133,9 +134,11 @@ export default class Database {
    * in the same timezone the reminders were stored in (TIMEZONE).
    */
   getDueReminders(now: DateTime): Reminder[] {
-    return this.conn.prepare(
-      `SELECT * FROM reminder WHERE ${REMINDER_TIME} <= ? ORDER BY year, month, day, hour, minute, second;`,
-    ).all(now.toFormat("yyyy-MM-dd HH:mm:ss")) as Reminder[];
+    return this.conn
+      .prepare(
+        `SELECT * FROM reminder WHERE ${REMINDER_TIME} <= ? ORDER BY year, month, day, hour, minute, second;`,
+      )
+      .all(now.toFormat("yyyy-MM-dd HH:mm:ss")) as Reminder[];
   }
 
   addReminder(
@@ -148,9 +151,11 @@ export default class Database {
     second: number,
     topic: string,
   ) {
-    this.conn.prepare(
-      "INSERT INTO reminder (userId, day, month, year, hour, minute, second, topic) VALUES (?, ?, ?, ?, ?, ?, ?, ?);",
-    ).run(userId, day, month, year, hour, minute, second, topic);
+    this.conn
+      .prepare(
+        "INSERT INTO reminder (userId, day, month, year, hour, minute, second, topic) VALUES (?, ?, ?, ?, ?, ?, ?, ?);",
+      )
+      .run(userId, day, month, year, hour, minute, second, topic);
   }
 
   deleteReminder(id: number) {
@@ -159,22 +164,23 @@ export default class Database {
 
   /** Inserts or replaces a stored message. */
   storeMessage(message: StoredMessage) {
-    this.conn.prepare(
-      "INSERT INTO messages (id, channelId, authorId, content, createdTimestamp, storedAt) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET content = excluded.content, storedAt = excluded.storedAt;",
-    ).run(
-      message.id,
-      message.channelId,
-      message.authorId,
-      message.content,
-      message.createdTimestamp,
-      message.storedAt,
-    );
+    this.conn
+      .prepare(
+        "INSERT INTO messages (id, channelId, authorId, content, createdTimestamp, storedAt) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET content = excluded.content, storedAt = excluded.storedAt;",
+      )
+      .run(
+        message.id,
+        message.channelId,
+        message.authorId,
+        message.content,
+        message.createdTimestamp,
+        message.storedAt,
+      );
   }
 
   getStoredMessage(id: string): StoredMessage | undefined {
-    return this.conn.prepare("SELECT * FROM messages WHERE id = ?;").get(
-      id,
-    ) as StoredMessage | undefined;
+    return this.conn.prepare("SELECT * FROM messages WHERE id = ?;").get(id) as
+      StoredMessage | undefined;
   }
 
   deleteStoredMessage(id: string) {
@@ -184,9 +190,9 @@ export default class Database {
   /** Deletes messages stored or last edited before `timestamp` (ms). */
   deleteMessagesStoredBefore(timestamp: number): number {
     return Number(
-      this.conn.prepare("DELETE FROM messages WHERE storedAt < ?;").run(
-        timestamp,
-      ).changes,
+      this.conn
+        .prepare("DELETE FROM messages WHERE storedAt < ?;")
+        .run(timestamp).changes,
     );
   }
 
@@ -195,9 +201,9 @@ export default class Database {
    * YouTube channel was never checked.
    */
   getSeenYoutubeVideos(channelId: string): Set<string> | undefined {
-    const rows = this.conn.prepare(
-      "SELECT videoId FROM youtube_videos WHERE channelId = ?;",
-    ).all(channelId) as { videoId: string }[];
+    const rows = this.conn
+      .prepare("SELECT videoId FROM youtube_videos WHERE channelId = ?;")
+      .all(channelId) as { videoId: string }[];
     return rows.length > 0 ? new Set(rows.map((r) => r.videoId)) : undefined;
   }
 

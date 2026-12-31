@@ -1,5 +1,5 @@
 import {
-  Interaction,
+  type Interaction,
   MessageFlags,
   PermissionsBitField,
   SlashCommandBuilder,
@@ -19,14 +19,14 @@ const exportObj = {
         option
           .setName("user")
           .setDescription("Der User, dessen Timeout entfernt werden soll")
-          .setRequired(true)
+          .setRequired(true),
       )
       .addStringOption((option) =>
         option
           .setName("reason")
           .setDescription("Die Begründung für das Aufheben des Timeouts")
           .setRequired(false)
-          .setMaxLength(MAX_REASON_LENGTH)
+          .setMaxLength(MAX_REASON_LENGTH),
       ),
   runInteraction: async (interaction: Interaction, _db: Database) => {
     if (interaction.guild?.available && interaction.isChatInputCommand()) {
@@ -55,8 +55,7 @@ const exportObj = {
             )
           ) {
             await interaction.editReply({
-              content:
-                `Du kannst das Timeout von ${member.user.username} nicht aufheben, da die höchste Rolle des Users nicht unter deiner liegt!`,
+              content: `Du kannst das Timeout von ${member.user.username} nicht aufheben, da die höchste Rolle des Users nicht unter deiner liegt!`,
             });
             return;
           }
@@ -64,15 +63,14 @@ const exportObj = {
             null,
             reason
               ? `[Ausgeführt von ${
-                interaction.member?.user.username ?? "N/A"
-              }]: ${reason}`
+                  interaction.member?.user.username ?? "N/A"
+                }]: ${reason}`
               : `[Ausgeführt von ${
-                interaction.member?.user.username ?? "N/A"
-              }]`,
+                  interaction.member?.user.username ?? "N/A"
+                }]`,
           );
           await interaction.editReply({
-            content:
-              `Das Timeout von ${member.user.username} wurde erfolgreich aufgehoben`,
+            content: `Das Timeout von ${member.user.username} wurde erfolgreich aufgehoben`,
           });
         }
       } catch (err) {

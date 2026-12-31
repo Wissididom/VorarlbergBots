@@ -14,24 +14,24 @@ export async function sendBirthdayMessage(
   userId: string,
   age: number | null,
 ) {
-  const template = Deno.env.get(
+  const template =
     age == null
-      ? "BIRTHDAY_WISHING_MESSAGE"
-      : "BIRTHDAY_WISHING_MESSAGE_WITH_AGE",
-  );
+      ? process.env.BIRTHDAY_WISHING_MESSAGE
+      : process.env.BIRTHDAY_WISHING_MESSAGE_WITH_AGE;
   if (!template) {
     console.warn("Missing birthday message template");
     return;
   }
-  const channelId = Deno.env.get("BIRTHDAY_WISHING_CHANNEL")!.trim();
-  const target = channelId.toUpperCase() == "DM"
-    ? await client.users.fetch(userId)
-    : await client.channels.fetch(channelId);
+  const channelId = process.env.BIRTHDAY_WISHING_CHANNEL!.trim();
+  const target =
+    channelId.toUpperCase() == "DM"
+      ? await client.users.fetch(userId)
+      : await client.channels.fetch(channelId);
   if (!target || !("send" in target)) {
     console.error(`Can't send birthday messages to channel ${channelId}`);
     return;
   }
-  const ping = Deno.env.get("BIRTHDAY_PING")?.trim().toLowerCase() == "true";
+  const ping = process.env.BIRTHDAY_PING?.trim().toLowerCase() == "true";
   await target.send({
     content: formatBirthdayMessage(template, userId, age),
     allowedMentions: ping ? { users: [userId] } : { parse: [] },
@@ -41,13 +41,13 @@ export async function sendBirthdayMessage(
 const exportObj = {
   name: "birthday-message",
   description: "background worker that sends birthday wishing messages",
-  cron: `0 0 ${Deno.env.get("BIRTHDAY_WISHING_HOUR")} * * *`,
+  cron: `0 0 ${process.env.BIRTHDAY_WISHING_HOUR} * * *`,
   missingConfig: () => [
     ...missingEnv("GUILD", "BIRTHDAY_WISHING_CHANNEL", "BIRTHDAY_WISHING_HOUR"),
     ...missingTimezone(),
   ],
   run: async (client: Client, db: Database) => {
-    const guildId = Deno.env.get("GUILD");
+    const guildId = process.env.GUILD;
     const timezone = getTimezone();
     if (!guildId || !timezone) return;
     const currentDate = DateTime.now().setZone(timezone);

@@ -1,7 +1,7 @@
 import {
   EmbedBuilder,
   GuildMemberRoleManager,
-  Interaction,
+  type Interaction,
   MessageFlags,
   SlashCommandBuilder,
 } from "discord.js";
@@ -11,7 +11,7 @@ import Database from "../database/sqlite.ts";
 const listRoles = (roleManager: GuildMemberRoleManager) => {
   const roles = roleManager.cache;
   let roleList = "";
-  for (const role of [...roles.values()]) {
+  for (const role of roles.values()) {
     if (role.name == "@everyone") continue;
     roleList += `<@&${role.id}> `;
   }
@@ -33,7 +33,7 @@ const exportObj = {
           .setDescription(
             "Der User, dessen Informationen angezeigt werden sollen",
           )
-          .setRequired(false)
+          .setRequired(false),
       ),
   runInteraction: async (interaction: Interaction, _db: Database) => {
     if (interaction.guild?.available && interaction.isChatInputCommand()) {
@@ -58,16 +58,16 @@ const exportObj = {
                 },
                 {
                   name: "Discord beigetreten",
-                  value: `<t:${
-                    Math.floor(user.createdTimestamp / 1000)
-                  }:F> (<t:${Math.floor(user.createdTimestamp / 1000)}:R>)`,
+                  value: `<t:${Math.floor(
+                    user.createdTimestamp / 1000,
+                  )}:F> (<t:${Math.floor(user.createdTimestamp / 1000)}:R>)`,
                 },
                 {
                   name: "Server beigetreten",
                   value: member?.joinedTimestamp
-                    ? `<t:${Math.floor(member.joinedTimestamp / 1000)}:F> (<t:${
-                      Math.floor(member.joinedTimestamp / 1000)
-                    }:R>)`
+                    ? `<t:${Math.floor(member.joinedTimestamp / 1000)}:F> (<t:${Math.floor(
+                        member.joinedTimestamp / 1000,
+                      )}:R>)`
                     : `N/A`,
                 },
                 {
@@ -77,7 +77,9 @@ const exportObj = {
                 {
                   name: "Im Timeout",
                   value: member
-                    ? (member.isCommunicationDisabled() ? "Ja" : "Nein")
+                    ? member.isCommunicationDisabled()
+                      ? "Ja"
+                      : "Nein"
                     : `N/A`,
                 },
               )

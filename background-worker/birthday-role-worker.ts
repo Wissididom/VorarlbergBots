@@ -1,13 +1,16 @@
 import { DateTime } from "luxon";
 import { fetchMember, getTimezone } from "../utils.ts";
 import { isBirthdayOn } from "../birthday.ts";
-import { Client, Collection, GuildMember, RoleResolvable } from "discord.js";
+import {
+  Client,
+  Collection,
+  GuildMember,
+  type RoleResolvable,
+} from "discord.js";
 import Database from "../database/sqlite.ts";
 import { missingEnv, missingTimezone } from "../features.ts";
 
-function getMembersArray(
-  map: Collection<string, GuildMember>,
-): GuildMember[] {
+function getMembersArray(map: Collection<string, GuildMember>): GuildMember[] {
   return Array.from(map.values());
 }
 
@@ -36,8 +39,8 @@ const exportObj = {
     ...missingTimezone(),
   ],
   run: async (client: Client, db: Database) => {
-    const guildId = Deno.env.get("GUILD");
-    const roleId = Deno.env.get("BIRTHDAY_ROLE_ID");
+    const guildId = process.env.GUILD;
+    const roleId = process.env.BIRTHDAY_ROLE_ID;
     const timezone = getTimezone();
     if (!guildId || !roleId || !timezone) return;
     const currentDate = DateTime.now().setZone(timezone);

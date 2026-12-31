@@ -4,7 +4,7 @@ import {
   EmbedBuilder,
   Events,
   GuildMember,
-  PartialGuildMember,
+  type PartialGuildMember,
 } from "discord.js";
 import { getChannelByEventName, isIgnored } from "../logging.ts";
 import { roleIdsOf, timeoutChange } from "../log-rules.ts";
@@ -26,12 +26,13 @@ export default async function handleGuildMemberUpdate(
       roleIds: [
         ...oldMember.roles.cache.keys(),
         ...newMember.roles.cache.keys(),
-      ].filter((id) =>
-        oldMember.roles.cache.has(id) != newMember.roles.cache.has(id)
+      ].filter(
+        (id) => oldMember.roles.cache.has(id) != newMember.roles.cache.has(id),
       ),
       memberRoleIds: roleIdsOf(newMember),
     })
-  ) return;
+  )
+    return;
   const memberAvatarAttachment = new AttachmentBuilder(
     newMember.displayAvatarURL(),
     { name: "avatar.gif" },
@@ -49,8 +50,7 @@ export default async function handleGuildMemberUpdate(
       .setFooter({ text: `Nutzer-ID: ${newMember.id}` });
     embed.addFields({
       name: "Server-Avatar",
-      value:
-        `[vorher](<${oldMember.displayAvatarURL()}>) -> [nachher](<${newMember.displayAvatarURL()}>)`,
+      value: `[vorher](<${oldMember.displayAvatarURL()}>) -> [nachher](<${newMember.displayAvatarURL()}>)`,
       inline: true,
     });
     shouldPost = true;
@@ -71,16 +71,18 @@ export default async function handleGuildMemberUpdate(
         });
       }
     });
-    const roler = (await fetchAuditLogEntry(
-      newMember.guild,
-      AuditLogEvent.MemberRoleUpdate,
-      newMember.id,
-    ))?.executor ?? null;
+    const roler =
+      (
+        await fetchAuditLogEntry(
+          newMember.guild,
+          AuditLogEvent.MemberRoleUpdate,
+          newMember.id,
+        )
+      )?.executor ?? null;
     if (roler) {
       embed.addFields({
         name: "Moderator",
-        value:
-          `<@${roler.id}> (\`${roler.displayName}\` - \`${roler.username}\`)`,
+        value: `<@${roler.id}> (\`${roler.displayName}\` - \`${roler.username}\`)`,
         inline: true,
       });
       embed.setFooter({
@@ -104,16 +106,18 @@ export default async function handleGuildMemberUpdate(
         });
       }
     });
-    const roler = (await fetchAuditLogEntry(
-      newMember.guild,
-      AuditLogEvent.MemberRoleUpdate,
-      newMember.id,
-    ))?.executor ?? null;
+    const roler =
+      (
+        await fetchAuditLogEntry(
+          newMember.guild,
+          AuditLogEvent.MemberRoleUpdate,
+          newMember.id,
+        )
+      )?.executor ?? null;
     if (roler) {
       embed.addFields({
         name: "Moderator",
-        value:
-          `<@${roler.id}> (\`${roler.displayName}\` - \`${roler.username}\`)`,
+        value: `<@${roler.id}> (\`${roler.displayName}\` - \`${roler.username}\`)`,
         inline: true,
       });
       embed.setFooter({
@@ -166,9 +170,10 @@ export default async function handleGuildMemberUpdate(
     newMember.communicationDisabledUntilTimestamp,
   );
   if (timeout) {
-    embed = timeout == "added"
-      ? addTimeout(newMember, embed)
-      : removeTimeout(newMember, embed);
+    embed =
+      timeout == "added"
+        ? addTimeout(newMember, embed)
+        : removeTimeout(newMember, embed);
     shouldPost = true;
   }
   if (shouldPost) {

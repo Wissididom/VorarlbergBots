@@ -52,16 +52,18 @@ export default async function handleChannelCreate(channel: GuildChannel) {
     )
     .setFooter({ text: `Kanal-ID: ${channel.id}` })
     .setTimestamp();
-  const creator = (await fetchAuditLogEntry(
-    channel.guild,
-    AuditLogEvent.ChannelCreate,
-    channel.id,
-  ))?.executor ?? null;
+  const creator =
+    (
+      await fetchAuditLogEntry(
+        channel.guild,
+        AuditLogEvent.ChannelCreate,
+        channel.id,
+      )
+    )?.executor ?? null;
   if (creator) {
     embed.addFields({
       name: "Moderator",
-      value:
-        `<@${creator.id}> (\`${creator.displayName}\` - \`${creator.username}\`)`,
+      value: `<@${creator.id}> (\`${creator.displayName}\` - \`${creator.username}\`)`,
       inline: false,
     });
     embed.setFooter({

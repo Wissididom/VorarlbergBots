@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "rules": {
+    // The database is synchronous, but its callers don't need to know that
+    "typescript/await-thenable": "off",
+    "typescript/no-floating-promises": [
+      "warn",
+      {
+        "allowForKnownSafeCalls": [
+          {
+            "from": "package",
+            "package": "node:test",
+            "name": ["describe", "it", "test"]
+          }
+        ]
+      }
+    ]
+  }
+}

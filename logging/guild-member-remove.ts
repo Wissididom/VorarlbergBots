@@ -4,7 +4,7 @@ import {
   EmbedBuilder,
   Events,
   GuildMember,
-  PartialGuildMember,
+  type PartialGuildMember,
 } from "discord.js";
 import { getChannelByEventName, isIgnored } from "../logging.ts";
 import { roleIdsOf } from "../log-rules.ts";
@@ -22,7 +22,8 @@ export default async function handleGuildMemberRemove(
     await isIgnored(Events.GuildMemberRemove, {
       memberRoleIds: roleIdsOf(member),
     })
-  ) return;
+  )
+    return;
   const joinedTimestamp = member.joinedTimestamp
     ? Math.floor(new Date(member.joinedTimestamp).getTime() / 1000)
     : null;
@@ -49,10 +50,11 @@ export default async function handleGuildMemberRemove(
     },
     {
       name: "Rollen",
-      value: member.roles.cache
-        .filter((role) => role.name != "@everyone")
-        .map((role) => `<@&${role.id}>`)
-        .join(", ") || "Keine",
+      value:
+        member.roles.cache
+          .filter((role) => role.name != "@everyone")
+          .map((role) => `<@&${role.id}>`)
+          .join(", ") || "Keine",
       inline: false,
     },
   ];
@@ -64,8 +66,7 @@ export default async function handleGuildMemberRemove(
     }`;
     fields.push({
       name: "Moderator",
-      value:
-        `<@${kicker.id}> (\`${kicker.displayName}\` - \`${kicker.username}\`)`,
+      value: `<@${kicker.id}> (\`${kicker.displayName}\` - \`${kicker.username}\`)`,
       inline: true,
     });
   } else {

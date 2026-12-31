@@ -18,8 +18,8 @@ export default async function handleGuildEmojiCreate(emoji: GuildEmoji) {
   const author = emoji.managed
     ? null
     : emoji.author
-    ? emoji.author
-    : await emoji.fetchAuthor();
+      ? emoji.author
+      : await emoji.fetchAuthor();
   const emojiUrl = emoji.imageURL();
   const emojiAttachment = new AttachmentBuilder(emojiUrl, {
     name: "emoji.gif",
@@ -39,9 +39,10 @@ export default async function handleGuildEmojiCreate(emoji: GuildEmoji) {
       },
       {
         name: "Autor",
-        value: emoji.managed || !author
-          ? "N/A"
-          : `<@${author.id}> (\`${author.displayName}\` - \`${author.username}\`)`,
+        value:
+          emoji.managed || !author
+            ? "N/A"
+            : `<@${author.id}> (\`${author.displayName}\` - \`${author.username}\`)`,
         inline: false,
       },
       {
@@ -77,9 +78,10 @@ export default async function handleGuildEmojiCreate(emoji: GuildEmoji) {
     )
     .setThumbnail("attachment://emoji.gif")
     .setFooter({
-      text: emoji.managed || !author
-        ? `Emoji-ID: ${emoji.id}`
-        : `Emoji-ID: ${emoji.id}; Ersteller-ID: ${author.id}`,
+      text:
+        emoji.managed || !author
+          ? `Emoji-ID: ${emoji.id}`
+          : `Emoji-ID: ${emoji.id}; Ersteller-ID: ${author.id}`,
     })
     .setTimestamp();
   await logChannel.send({

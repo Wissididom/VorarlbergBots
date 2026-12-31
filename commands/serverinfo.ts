@@ -1,6 +1,6 @@
 import {
   EmbedBuilder,
-  Interaction,
+  type Interaction,
   MessageFlags,
   SlashCommandBuilder,
 } from "discord.js";
@@ -20,7 +20,7 @@ const exportObj = {
           .setDescription(
             "Ob die Antwort auf diesen Command für jeden auf dem Server sichtbar sein soll",
           )
-          .setRequired(false)
+          .setRequired(false),
       ),
   runInteraction: async (interaction: Interaction, _db: Database) => {
     if (interaction.guild?.available && interaction.isChatInputCommand()) {
@@ -85,9 +85,9 @@ const exportObj = {
                 },
                 {
                   name: "Erstellt",
-                  value: `<t:${
-                    Math.round(guild.createdTimestamp / 1000)
-                  }:F> (<t:${Math.round(guild.createdTimestamp / 1000)}:R>)`,
+                  value: `<t:${Math.round(
+                    guild.createdTimestamp / 1000,
+                  )}:F> (<t:${Math.round(guild.createdTimestamp / 1000)}:R>)`,
                 },
                 {
                   name: "Rollenliste",

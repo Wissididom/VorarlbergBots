@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { test } from "node:test";
 import { searchMembers } from "./member-search.ts";
 
 const members = [
@@ -10,23 +11,23 @@ const members = [
 const ids = (query: string, limit?: number) =>
   searchMembers(members, query, limit).map((m) => m.id);
 
-Deno.test("searchMembers: exact, then prefix, then substring", () => {
+test("searchMembers: exact, then prefix, then substring", () => {
   assert.deepEqual(ids("lamalian"), ["1"]);
   assert.deepEqual(ids("lama"), ["2", "1", "3"]);
 });
 
-Deno.test("searchMembers: case-insensitive, matches all name kinds", () => {
+test("searchMembers: case-insensitive, matches all name kinds", () => {
   assert.deepEqual(ids("BOBBY"), ["3"]);
   assert.deepEqual(ids("Der Lama"), ["3"]);
   assert.deepEqual(ids("🦙"), ["2"]);
 });
 
-Deno.test("searchMembers: by ID and with leading @", () => {
+test("searchMembers: by ID and with leading @", () => {
   assert.deepEqual(ids("4"), ["4"]);
   assert.deepEqual(ids("@alice"), ["4"]);
 });
 
-Deno.test("searchMembers: no or empty match, limit", () => {
+test("searchMembers: no or empty match, limit", () => {
   assert.deepEqual(ids("zzz"), []);
   assert.deepEqual(ids("   "), []);
   assert.deepEqual(ids("a", 2).length, 2);

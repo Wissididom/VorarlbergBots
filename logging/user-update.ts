@@ -2,7 +2,7 @@ import {
   AttachmentBuilder,
   EmbedBuilder,
   Events,
-  PartialUser,
+  type PartialUser,
   User,
 } from "discord.js";
 import { getChannelByEventName } from "../logging.ts";
@@ -67,8 +67,7 @@ export default async function handleUserUpdate(
   if (oldUser.avatar != newUser.avatar) {
     embed.addFields({
       name: "Avatar",
-      value:
-        `[vorher](<${oldUser.displayAvatarURL()}>) -> [nachher](<${newUser.displayAvatarURL()}>)`,
+      value: `[vorher](<${oldUser.displayAvatarURL()}>) -> [nachher](<${newUser.displayAvatarURL()}>)`,
       inline: true,
     });
     fields++;

@@ -72,16 +72,18 @@ export default async function handleGuildEmojiUpdate(
       inline: true,
     });
   }
-  const updater = (await fetchAuditLogEntry(
-    newEmoji.guild,
-    AuditLogEvent.EmojiUpdate,
-    newEmoji.id,
-  ))?.executor ?? null;
+  const updater =
+    (
+      await fetchAuditLogEntry(
+        newEmoji.guild,
+        AuditLogEvent.EmojiUpdate,
+        newEmoji.id,
+      )
+    )?.executor ?? null;
   if (updater) {
     embed.addFields({
       name: "Moderator",
-      value:
-        `<@${updater.id}> (\`${updater.displayName}\` - \`${updater.username}\`)`,
+      value: `<@${updater.id}> (\`${updater.displayName}\` - \`${updater.username}\`)`,
       inline: false,
     });
     embed.setFooter({

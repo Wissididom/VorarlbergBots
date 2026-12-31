@@ -49,9 +49,10 @@ export default async function handleGuildRoleCreate(role: Role) {
       },
       {
         name: "Rechte",
-        value: permissionArray && permissionArray.length > 0
-          ? permissionArray.join(", ")
-          : "Keine Rechte",
+        value:
+          permissionArray && permissionArray.length > 0
+            ? permissionArray.join(", ")
+            : "Keine Rechte",
         inline: false,
       },
     )
@@ -63,8 +64,7 @@ export default async function handleGuildRoleCreate(role: Role) {
   if (creator) {
     embed.addFields({
       name: "Moderator",
-      value:
-        `<@${creator.id}> (\`${creator.displayName}\` - \`${creator.username}\`)`,
+      value: `<@${creator.id}> (\`${creator.displayName}\` - \`${creator.username}\`)`,
       inline: false,
     });
     embed.setFooter({

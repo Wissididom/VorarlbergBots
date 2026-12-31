@@ -1,6 +1,6 @@
 import {
   GuildMember,
-  Interaction,
+  type Interaction,
   MessageFlags,
   PermissionsBitField,
   SlashCommandBuilder,
@@ -21,7 +21,7 @@ const exportObj = {
         option
           .setName("user")
           .setDescription("Der User, der gebannt werden soll")
-          .setRequired(true)
+          .setRequired(true),
       )
       .addIntegerOption((option) =>
         option
@@ -29,14 +29,14 @@ const exportObj = {
           .setDescription(
             "Die Zeit in welcher die Nachrichten des Users gelöscht werden sollen",
           )
-          .setRequired(false)
+          .setRequired(false),
       )
       .addStringOption((option) =>
         option
           .setName("reason")
           .setDescription("Die Begründung für den Bann")
           .setRequired(false)
-          .setMaxLength(MAX_REASON_LENGTH)
+          .setMaxLength(MAX_REASON_LENGTH),
       ),
   runInteraction: async (interaction: Interaction, _db: Database) => {
     if (interaction.guild?.available && interaction.isChatInputCommand()) {
@@ -61,8 +61,7 @@ const exportObj = {
         banObj.deleteMessageSeconds = deleteTime;
       }
       if (reason) {
-        banObj.reason =
-          `[Ausgeführt von ${interaction.member?.user.username}]: ${reason}`;
+        banObj.reason = `[Ausgeführt von ${interaction.member?.user.username}]: ${reason}`;
       } else {
         banObj.reason = `[Ausgeführt von ${interaction.member?.user.username}]`;
       }
@@ -75,14 +74,14 @@ const exportObj = {
           return;
         }
         if (
-          member && !canModerate(
+          member &&
+          !canModerate(
             await interaction.guild.members.fetch(interaction.user.id),
             member,
           )
         ) {
           await interaction.editReply({
-            content:
-              `Du kannst ${member.user.tag} nicht bannen, da die höchste Rolle des Users nicht unter deiner liegt!`,
+            content: `Du kannst ${member.user.tag} nicht bannen, da die höchste Rolle des Users nicht unter deiner liegt!`,
           });
           return;
         }

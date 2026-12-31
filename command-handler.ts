@@ -83,8 +83,9 @@ export function toRegisterJSON(
   return {
     ...command.registerObject().toJSON(),
     contexts: [InteractionContextType.Guild],
-    default_member_permissions: command.permissions.length > 0
-      ? new PermissionsBitField(command.permissions).bitfield.toString()
-      : null,
+    default_member_permissions:
+      command.permissions.length > 0
+        ? new PermissionsBitField(command.permissions).bitfield.toString()
+        : null,
   };
 }

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { test } from "node:test";
 import {
   channelIdsOf,
   type LogConfig,
@@ -19,21 +20,21 @@ const config: LogConfig = {
   ],
 };
 
-Deno.test("matchesIgnoreLists: global and event lists both apply", () => {
+test("matchesIgnoreLists: global and event lists both apply", () => {
   const ignored = (event: string, id: string) =>
     matchesIgnoreLists(config, event, { channelIds: [id] });
-  assert.deepEqual([ignored("a", "channel"), ignored("a", "own")], [
-    true,
-    true,
-  ]);
-  assert.deepEqual([ignored("b", "channel"), ignored("b", "own")], [
-    true,
-    false,
-  ]);
+  assert.deepEqual(
+    [ignored("a", "channel"), ignored("a", "own")],
+    [true, true],
+  );
+  assert.deepEqual(
+    [ignored("b", "channel"), ignored("b", "own")],
+    [true, false],
+  );
   assert.equal(ignored("a", "other"), false);
 });
 
-Deno.test("matchesIgnoreLists: member roles are separate from roles", () => {
+test("matchesIgnoreLists: member roles are separate from roles", () => {
   const match = (ids: Parameters<typeof matchesIgnoreLists>[2]) =>
     matchesIgnoreLists(config, "a", ids);
   assert.equal(match({ roleIds: ["role"] }), true);
@@ -45,12 +46,12 @@ Deno.test("matchesIgnoreLists: member roles are separate from roles", () => {
   assert.equal(match({}), false);
 });
 
-Deno.test("matchesIgnoreLists: works without any lists", () => {
+test("matchesIgnoreLists: works without any lists", () => {
   const empty = { loggingChannel: "log", events: [] };
   assert.equal(matchesIgnoreLists(empty, "a", { channelIds: ["1"] }), false);
 });
 
-Deno.test("channelIdsOf: includes the category, also for threads", () => {
+test("channelIdsOf: includes the category, also for threads", () => {
   assert.deepEqual(channelIdsOf({ id: "1", parentId: "category" }), [
     "1",
     "category",
@@ -65,14 +66,14 @@ Deno.test("channelIdsOf: includes the category, also for threads", () => {
   assert.deepEqual(channelIdsOf(null), [undefined, undefined, undefined]);
 });
 
-Deno.test("roleIdsOf: empty for unknown members", () => {
+test("roleIdsOf: empty for unknown members", () => {
   assert.deepEqual(roleIdsOf({ roles: { cache: new Map([["1", {}]]) } }), [
     "1",
   ]);
   assert.deepEqual(roleIdsOf(null), []);
 });
 
-Deno.test("timeoutChange: added, extended, removed and expired", () => {
+test("timeoutChange: added, extended, removed and expired", () => {
   const now = 1000;
   assert.equal(timeoutChange(null, 2000, now), "added");
   assert.equal(timeoutChange(2000, 3000, now), "added");
@@ -84,7 +85,7 @@ Deno.test("timeoutChange: added, extended, removed and expired", () => {
   assert.equal(timeoutChange(null, null, now), null);
 });
 
-Deno.test("truncate: only shortens long text", () => {
+test("truncate: only shortens long text", () => {
   assert.equal(truncate("abc", 3), "abc");
   assert.equal(truncate("abcd", 3), "ab…");
 });

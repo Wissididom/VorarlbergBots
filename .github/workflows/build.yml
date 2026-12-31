@@ -1,4 +1,4 @@
-name: Deno Build
+name: Node Build
 permissions: {}
 
 on:
@@ -14,39 +14,29 @@ concurrency:
 jobs:
   build:
     name: Build
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     permissions:
       contents: read
-    strategy:
-      matrix:
-        os: ["ubuntu-latest", "windows-latest"]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Setup Deno
-        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          deno-version: v2.x
+          node-version: 26.x
       - name: Install dependencies
         run: |
-          deno install
-      - name: Compile
+          npm ci --omit=dev
+      - name: Compress
         run: |
-          deno compile -ERWN --output VorarlbergBots main.ts
-      - name: Upload artifact (Windows)
-        if: startsWith(matrix.os, 'windows')
+          zip -qr VorarlbergBots.zip . -x '.git/*' '.github/*' '*_test.ts'
+      - name: Upload artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: VorarlbergBots-${{ matrix.os }}
-          path: VorarlbergBots.exe
-      - name: Upload artifact (Ubuntu)
-        if: startsWith(matrix.os, 'ubuntu')
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: VorarlbergBots-${{ matrix.os }}
-          path: VorarlbergBots
+          name: VorarlbergBots
+          path: VorarlbergBots.zip
   create-release:
     needs: [build]
     runs-on: ubuntu-latest
@@ -55,24 +45,11 @@ jobs:
       contents: write # Create the release and move the nightly-build tag
 
     steps:
-      # Windows
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        name: Download Windows
+      - name: Download build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: VorarlbergBots-windows-latest
+          name: VorarlbergBots
           path: release-artifacts/
-
-      - name: Rename Windows Binary
-        run: mv release-artifacts/VorarlbergBots.exe release-artifacts/VorarlbergBots-Windows.exe
-
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        name: Download Linux
-        with:
-          name: VorarlbergBots-ubuntu-latest
-          path: release-artifacts/
-
-      - name: Rename Linux Binary
-        run: mv release-artifacts/VorarlbergBots release-artifacts/VorarlbergBots-Linux
 
       - name: Create release
         env:

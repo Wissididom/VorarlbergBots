@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { test } from "node:test";
 import type { Message } from "discord.js";
 import type { StoredMessage } from "../database/sqlite.ts";
 import { formatDeletedMessage } from "./bulk-delete-text.ts";
@@ -17,12 +18,12 @@ function format(
       attachments: new Map(),
       ...message,
     } as unknown as Message,
-    stored && { ...stored, authorId: "7" } as StoredMessage,
+    stored && ({ ...stored, authorId: "7" } as StoredMessage),
     "Europe/Berlin",
   ).split("\n");
 }
 
-Deno.test("formatDeletedMessage: cached message with attachment", () => {
+test("formatDeletedMessage: cached message with attachment", () => {
   assert.deepEqual(
     format({
       partial: false,
@@ -38,14 +39,14 @@ Deno.test("formatDeletedMessage: cached message with attachment", () => {
   );
 });
 
-Deno.test("formatDeletedMessage: uncached message uses the stored copy", () => {
+test("formatDeletedMessage: uncached message uses the stored copy", () => {
   assert.deepEqual(
     format({ partial: true, author: null, content: null }, { content: "alt" }),
     ["[27.12.2026 12:00:00] cached (7) - Nachrichten-ID: 1", "alt"],
   );
 });
 
-Deno.test("formatDeletedMessage: marks unknown and empty content", () => {
+test("formatDeletedMessage: marks unknown and empty content", () => {
   assert.deepEqual(format({ partial: true, author: null, content: null }), [
     "[27.12.2026 12:00:00] Unbekannter User - Nachrichten-ID: 1",
     "<Inhalt unbekannt>",

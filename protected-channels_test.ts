@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { test } from "node:test";
 import { Collection, type Message } from "discord.js";
 import { handleProtectedChannel, wasReposted } from "./protected-channels.ts";
 
@@ -16,10 +17,11 @@ async function handle(
     hasWebhook?: boolean;
   } = {},
 ) {
-  Deno.env.set("DEP_ALLOWED_CHANNEL_IDS", "protected, other");
-  Deno.env.set("DEP_ALLOWED_ROLE_IDS", "exempt");
+  process.env.DEP_ALLOWED_CHANNEL_IDS = "protected, other";
+  process.env.DEP_ALLOWED_ROLE_IDS = "exempt";
   const sent: Sent[] = [];
-  let deleted = 0, created = 0;
+  let deleted = 0,
+    created = 0;
   const displayAvatarURL = () => "https://example.com/avatar.png";
   const webhook = {
     owner: { id: "bot" },
@@ -76,13 +78,13 @@ async function handle(
   } catch (err) {
     error = err;
   } finally {
-    Deno.env.delete("DEP_ALLOWED_CHANNEL_IDS");
-    Deno.env.delete("DEP_ALLOWED_ROLE_IDS");
+    delete process.env.DEP_ALLOWED_CHANNEL_IDS;
+    delete process.env.DEP_ALLOWED_ROLE_IDS;
   }
   return { sent, deleted, created, error, reposted: wasReposted("1") };
 }
 
-Deno.test("handleProtectedChannel: reposts and deletes without pings", async () => {
+test("handleProtectedChannel: reposts and deletes without pings", async () => {
   const { sent, deleted, created, reposted } = await handle();
   assert.equal(sent.length, 1);
   assert.equal(sent[0].username, "User");
@@ -92,43 +94,44 @@ Deno.test("handleProtectedChannel: reposts and deletes without pings", async () 
   assert.equal(wasReposted("1"), false); // Only once
 });
 
-Deno.test("handleProtectedChannel: creates its own webhook if needed", async () => {
+test("handleProtectedChannel: creates its own webhook if needed", async () => {
   const { sent, created } = await handle({ hasWebhook: false });
   assert.deepEqual([sent.length, created], [1, 1]);
 });
 
-Deno.test("handleProtectedChannel: keeps messages that can't be reposted", async () => {
+test("handleProtectedChannel: keeps messages that can't be reposted", async () => {
   const sendError = new Error("Missing Permissions");
   const { deleted, error, reposted } = await handle({ sendError });
   assert.equal(error, sendError);
   assert.deepEqual([deleted, reposted], [0, false]);
 });
 
-Deno.test("handleProtectedChannel: a later deletion is logged if deleting failed", async () => {
+test("handleProtectedChannel: a later deletion is logged if deleting failed", async () => {
   const { reposted } = await handle({ deleteError: new Error("x") });
   assert.equal(reposted, false);
 });
 
-Deno.test("handleProtectedChannel: skips other channels, bots and exempt roles", async () => {
-  for (
-    const options of [
-      { channelId: "unlisted" },
-      { roles: ["exempt"] },
-      { data: { webhookId: "1" } },
-      { data: { author: { id: "5", bot: true } } },
-      { data: { inGuild: () => false } },
-    ]
-  ) {
+test("handleProtectedChannel: skips other channels, bots and exempt roles", async () => {
+  for (const options of [
+    { channelId: "unlisted" },
+    { roles: ["exempt"] },
+    { data: { webhookId: "1" } },
+    { data: { author: { id: "5", bot: true } } },
+    { data: { inGuild: () => false } },
+  ]) {
     const { sent, deleted } = await handle(options);
     assert.deepEqual([sent.length, deleted], [0, 0]);
   }
 });
 
-Deno.test("handleProtectedChannel: uses the ID if Discord rejects the name", async () => {
+test("handleProtectedChannel: uses the ID if Discord rejects the name", async () => {
   const usernameError = new Error(
     'Invalid Form Body\nusername[USERNAME_INVALID_CONTAINS]: Username cannot contain "discord"',
   );
   const { sent, deleted } = await handle({ usernameError });
-  assert.deepEqual(sent.map((message) => message.username), ["Nutzer 5"]);
+  assert.deepEqual(
+    sent.map((message) => message.username),
+    ["Nutzer 5"],
+  );
   assert.equal(deleted, 1);
 });

@@ -1,6 +1,6 @@
 import {
   EmbedBuilder,
-  Interaction,
+  type Interaction,
   MessageFlags,
   SlashCommandBuilder,
 } from "discord.js";
@@ -25,7 +25,7 @@ const exportObj = {
             option
               .setName("topic")
               .setDescription("Der Inhalt an den erinnert werden soll")
-              .setRequired(true)
+              .setRequired(true),
           )
           .addIntegerOption((option) =>
             option
@@ -33,7 +33,7 @@ const exportObj = {
               .setDescription("Die Stunden der Uhrzeit der Erinnerung")
               .setRequired(true)
               .setMinValue(0)
-              .setMaxValue(23)
+              .setMaxValue(23),
           )
           .addIntegerOption((option) =>
             option
@@ -41,7 +41,7 @@ const exportObj = {
               .setDescription("Die Minuten der Uhrzeit der Erinnerung")
               .setRequired(true)
               .setMinValue(0)
-              .setMaxValue(59)
+              .setMaxValue(59),
           )
           .addIntegerOption((option) =>
             option
@@ -49,7 +49,7 @@ const exportObj = {
               .setDescription("Die Sekunden der Uhrzeit der Erinnerung")
               .setRequired(false)
               .setMinValue(0)
-              .setMaxValue(59)
+              .setMaxValue(59),
           )
           .addIntegerOption((option) =>
             option
@@ -57,7 +57,7 @@ const exportObj = {
               .setDescription("Das Jahr des Datums der Erinnerung")
               .setRequired(false)
               .setMinValue(2000)
-              .setMaxValue(3000)
+              .setMaxValue(3000),
           )
           .addIntegerOption((option) =>
             option
@@ -65,7 +65,7 @@ const exportObj = {
               .setDescription("Der Monat des Datums der Erinnerung")
               .setRequired(false)
               .setMinValue(1)
-              .setMaxValue(12)
+              .setMaxValue(12),
           )
           .addIntegerOption((option) =>
             option
@@ -73,8 +73,8 @@ const exportObj = {
               .setDescription("Der Tag des Datums der Erinnerung")
               .setRequired(false)
               .setMinValue(1)
-              .setMaxValue(31)
-          )
+              .setMaxValue(31),
+          ),
       )
       .addSubcommand((subcommand) =>
         subcommand
@@ -84,7 +84,7 @@ const exportObj = {
             option
               .setName("topic")
               .setDescription("Der Inhalt an den erinnert werden soll")
-              .setRequired(true)
+              .setRequired(true),
           )
           .addIntegerOption((option) =>
             option
@@ -93,7 +93,7 @@ const exportObj = {
                 "In welcher Menge an Einheiten soll eine Erinnerung gesendet werden",
               )
               .setRequired(true)
-              .setMinValue(1)
+              .setMinValue(1),
           )
           .addStringOption((option) =>
             option
@@ -108,8 +108,8 @@ const exportObj = {
                 { name: "Stunden", value: "hours" },
                 { name: "Minuten", value: "minutes" },
                 { name: "Sekunden", value: "seconds" },
-              )
-          )
+              ),
+          ),
       ),
   runInteraction: async (interaction: Interaction, db: Database) => {
     if (!interaction.guild?.available || !interaction.isChatInputCommand()) {
@@ -119,20 +119,21 @@ const exportObj = {
     const { options } = interaction;
     const topic = options.getString("topic") ?? "Kein Thema angegeben";
     const now = DateTime.now().setZone(getTimezone());
-    const time = options.getSubcommand() == "in"
-      ? reminderTimeIn(
-        now,
-        options.getInteger("amount") ?? 1,
-        options.getString("unit") ?? "minutes",
-      )
-      : reminderTimeAt(now, {
-        hours: options.getInteger("hours", true),
-        minutes: options.getInteger("minutes", true),
-        seconds: options.getInteger("seconds"),
-        year: options.getInteger("year"),
-        month: options.getInteger("month"),
-        day: options.getInteger("day"),
-      });
+    const time =
+      options.getSubcommand() == "in"
+        ? reminderTimeIn(
+            now,
+            options.getInteger("amount") ?? 1,
+            options.getString("unit") ?? "minutes",
+          )
+        : reminderTimeAt(now, {
+            hours: options.getInteger("hours", true),
+            minutes: options.getInteger("minutes", true),
+            seconds: options.getInteger("seconds"),
+            year: options.getInteger("year"),
+            month: options.getInteger("month"),
+            day: options.getInteger("day"),
+          });
     let reply: string;
     if (typeof time == "string") {
       reply = time;
@@ -148,9 +149,11 @@ const exportObj = {
           time.second,
           topic,
         );
-        reply = `Notiert! Ich werde dich am ${
-          time.setLocale("de").toFormat("cccc, 'den' dd.MM.yyyy 'um' HH:mm")
-        } Uhr an "${topic}" erinnern (vorausgesetzt DMs sind offen)`;
+        reply = `Notiert! Ich werde dich am ${time
+          .setLocale("de")
+          .toFormat(
+            "cccc, 'den' dd.MM.yyyy 'um' HH:mm",
+          )} Uhr an "${topic}" erinnern (vorausgesetzt DMs sind offen)`;
       } catch (err) {
         reply = `Konnte den Reminder nicht speichern: ${
           (err as Error).message

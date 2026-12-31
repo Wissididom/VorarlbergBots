@@ -29,15 +29,16 @@ export function searchMembers<T extends SearchableMember>(
     const score = names.some((name) => name == q)
       ? 1
       : names.some((name) => name.startsWith(q))
-      ? 2
-      : names.some((name) => name.includes(q))
-      ? 3
-      : null;
+        ? 2
+        : names.some((name) => name.includes(q))
+          ? 3
+          : null;
     if (score != null) scored.push({ member, score });
   }
   return scored
-    .sort((a, b) =>
-      a.score - b.score || a.member.username.localeCompare(b.member.username)
+    .sort(
+      (a, b) =>
+        a.score - b.score || a.member.username.localeCompare(b.member.username),
     )
     .slice(0, limit)
     .map(({ member }) => member);

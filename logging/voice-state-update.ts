@@ -24,7 +24,8 @@ export default async function handleVoiceStateUpdate(
       ],
       memberRoleIds: roleIdsOf(newState.member),
     })
-  ) return;
+  )
+    return;
   const embed = new EmbedBuilder().setTimestamp();
   if (newState.member) embed.setThumbnail("attachment://avatar.gif");
   if (oldState.channel == null && newState.channel != null) {
@@ -65,7 +66,7 @@ export default async function handleVoiceStateUpdate(
       )
       .setFooter({ text: `Nutzer-ID: ${newState.member?.id}` });
   } else {
-    if (Deno.env.get("EXTENDED_VOICE_LOGS") == "true") {
+    if (process.env.EXTENDED_VOICE_LOGS == "true") {
       embed.setTitle(
         `Sprachkanaleinstellungen für <@${newState.member?.id}> (\`${newState.member?.displayName}\` - \`${newState.member?.user.username}\`) geändert`,
       );

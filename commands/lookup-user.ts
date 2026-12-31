@@ -1,7 +1,7 @@
 import {
   EmbedBuilder,
   GuildMember,
-  Interaction,
+  type Interaction,
   MessageFlags,
   SlashCommandBuilder,
 } from "discord.js";
@@ -22,7 +22,7 @@ const exportObj = {
         option
           .setName("query")
           .setDescription("Name (oder Teil davon) bzw. ID des Mitglieds")
-          .setRequired(true)
+          .setRequired(true),
       ),
   runInteraction: async (interaction: Interaction, _db: Database) => {
     if (!interaction.guild?.available || !interaction.isChatInputCommand()) {
@@ -30,7 +30,7 @@ const exportObj = {
     }
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     const query = interaction.options.getString("query", true);
-    const candidates: (GuildMember)[] = [
+    const candidates: GuildMember[] = [
       ...interaction.guild.members.cache.values(),
     ];
     // A member that isn't cached can still be found by ID.
@@ -38,10 +38,7 @@ const exportObj = {
       /^\d{17,20}$/.test(query.trim()) &&
       !interaction.guild.members.cache.has(query.trim())
     ) {
-      const member = await fetchMember(
-        interaction.guild.members,
-        query.trim(),
-      );
+      const member = await fetchMember(interaction.guild.members, query.trim());
       if (member) candidates.push(member);
     }
     const results = searchMembers(
@@ -59,12 +56,14 @@ const exportObj = {
       embed.setDescription("Keine passenden Mitglieder gefunden.");
     } else {
       embed.setDescription(
-        results.map(({ member }) => {
-          const joined = member.joinedTimestamp
-            ? `, beigetreten <t:${Math.floor(member.joinedTimestamp / 1000)}:R>`
-            : "";
-          return `<@${member.id}> (\`${member.displayName}\` - \`${member.user.username}\`)\nID: \`${member.id}\`${joined}`;
-        }).join("\n\n"),
+        results
+          .map(({ member }) => {
+            const joined = member.joinedTimestamp
+              ? `, beigetreten <t:${Math.floor(member.joinedTimestamp / 1000)}:R>`
+              : "";
+            return `<@${member.id}> (\`${member.displayName}\` - \`${member.user.username}\`)\nID: \`${member.id}\`${joined}`;
+          })
+          .join("\n\n"),
       );
       if (results.length == 10) {
         embed.setFooter({

@@ -4,7 +4,7 @@ import {
   Events,
   GatewayIntentBits,
   GuildMember,
-  Interaction,
+  type Interaction,
   Message,
   Partials,
 } from "discord.js";
@@ -57,22 +57,23 @@ import { forgetStoredMessage, storeMessage } from "./message-store.ts";
 const exitHandler = async (signal: string) => {
   console.log(`Received ${signal}`);
   await getDatabase().close();
-  Deno.exit(0);
+  process.exit(0);
 };
 
-Deno.addSignalListener("SIGINT", () => exitHandler("SIGINT"));
-Deno.addSignalListener("SIGTERM", () => exitHandler("SIGTERM"));
-addEventListener("unhandledrejection", (event) => {
+process.on("SIGINT", () => exitHandler("SIGINT"));
+process.on("SIGTERM", () => exitHandler("SIGTERM"));
+process.on("unhandledRejection", (reason) => {
   // Keep the bot running if an async event handler fails (e.g. missing
   // audit-log permission or a deleted log channel).
-  event.preventDefault();
-  console.error("Unhandled Rejection:", event.reason);
+  console.error("Unhandled Rejection:", reason);
 });
-addEventListener("error", async (event) => {
-  console.error("Uncaught Exception:", event.error);
+process.on("uncaughtException", async (error) => {
+  console.error("Uncaught Exception:", error);
   await getDatabase().close();
-  Deno.exit(1);
+  process.exit(1);
 });
+
+const args = process.argv.slice(2);
 
 const client = new Client({
   intents: [
@@ -104,20 +105,20 @@ const client = new Client({
 
 client.on(Events.ClientReady, async () => {
   console.log(`Logged in as ${client.user?.tag}`);
-  const guildId = Deno.env.get("GUILD");
+  const guildId = process.env.GUILD;
   const error = checkGuild(guildId, [...client.guilds.cache.keys()]);
   if (error) {
     console.error(error);
     await getDatabase().close();
-    Deno.exit(EXIT_CONFIG);
+    process.exit(EXIT_CONFIG);
   }
   console.log(`Server: ${client.guilds.cache.get(guildId!)?.name}`);
   const others = client.guilds.cache.filter((guild) => guild.id != guildId);
   if (others.size > 0) {
     console.warn(
-      `The bot is also on other servers, but an instance is meant for one. Their logs and levels get mixed up: ${
-        others.map((guild) => `${guild.name} (${guild.id})`).join(", ")
-      }`,
+      `The bot is also on other servers, but an instance is meant for one. Their logs and levels get mixed up: ${others
+        .map((guild) => `${guild.name} (${guild.id})`)
+        .join(", ")}`,
     );
   }
   console.log(
@@ -129,7 +130,7 @@ client.on(Events.ClientReady, async () => {
       getDisabledCommands().join(", ") || "none"
     }`,
   );
-  const activityName = Deno.env.get("ACTIVITY_NAME")?.trim();
+  const activityName = process.env.ACTIVITY_NAME?.trim();
   if (activityName) {
     client.user?.setActivity({
       name: activityName,
@@ -140,24 +141,25 @@ client.on(Events.ClientReady, async () => {
   // Load every member once, so leave/kick/ban logs always know a member's
   // roles and join date. discord.js keeps the cache up to date afterwards.
   for (const guild of client.guilds.cache.values()) {
-    guild.members.fetch()
+    guild.members
+      .fetch()
       .then((members) =>
-        console.log(`Cached ${members.size} members of ${guild.name}`)
+        console.log(`Cached ${members.size} members of ${guild.name}`),
       )
       .catch((err) =>
-        console.error(`Failed to fetch members of ${guild.name}:`, err)
+        console.error(`Failed to fetch members of ${guild.name}:`, err),
       );
   }
 });
 
 client.on(Events.MessageCreate, async (msg: Message) => {
   storeMessage(msg).catch((err) =>
-    console.error(`Failed to store message ${msg.id}:`, err)
+    console.error(`Failed to store message ${msg.id}:`, err),
   );
   if (msg.author.system || msg.author.bot) return;
   const honeypotTriggered = await handleHoneypot(msg, {
-    channelId: Deno.env.get("HONEYPOT_CHANNEL"),
-    logChannelId: Deno.env.get("HONEYPOT_LOG_CHANNEL"),
+    channelId: process.env.HONEYPOT_CHANNEL,
+    logChannelId: process.env.HONEYPOT_LOG_CHANNEL,
   });
   if (honeypotTriggered) return; // Don't repost the message or give XP for it
   // One of them failing must not affect the other.
@@ -238,33 +240,33 @@ client.on(Events.UserUpdate, handleUserUpdate);
 
 client.on(Events.VoiceStateUpdate, handleVoiceStateUpdate);
 
-if (Deno.args.length > 0 && Deno.args[0] != "register") {
+if (args.length > 0 && args[0] != "register") {
   // Don't start the bot on a typo: it might already be running.
   console.error(
     `Unknown argument "${
-      Deno.args[0]
+      args[0]
     }". Use "register" to register the slash commands or no argument to start the bot.`,
   );
-  Deno.exit(1);
+  process.exit(1);
 }
 
 if (missingEnv("DISCORD_TOKEN").length > 0) {
   console.error(
     "DISCORD_TOKEN not found! You must specify your Discord bot token as DISCORD_TOKEN environment variable or put it in a `.env` file.",
   );
-  Deno.exit(EXIT_CONFIG);
-} else if (Deno.args[0] == "register") {
+  process.exit(EXIT_CONFIG);
+} else if (args[0] == "register") {
   try {
-    await registerCommands(Deno.env.get("DISCORD_TOKEN")!);
+    await registerCommands(process.env.DISCORD_TOKEN!);
   } catch (err) {
     console.error("Failed to register the commands:", err);
-    Deno.exit(1);
+    process.exit(1);
   }
-  Deno.exit(0);
+  process.exit(0);
 } else {
   await loadLogConfig(); // Exits if it is missing
   try {
-    await client.login(Deno.env.get("DISCORD_TOKEN"));
+    await client.login(process.env.DISCORD_TOKEN);
   } catch (err) {
     console.error("Failed to log in:", err);
     // Anything else, e.g. no network, may work after a restart.
@@ -272,6 +274,6 @@ if (missingEnv("DISCORD_TOKEN").length > 0) {
       (err as { code?: string }).code ?? "",
     );
     await getDatabase().close();
-    Deno.exit(isConfigError ? EXIT_CONFIG : 1);
+    process.exit(isConfigError ? EXIT_CONFIG : 1);
   }
 }

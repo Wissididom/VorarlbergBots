@@ -8,13 +8,11 @@
  * - Get Authorization By User, which only accepts app tokens.
  */
 export async function getTwitchToken(clientId: string, clientSecret: string) {
-  const params = new URLSearchParams(
-    {
-      client_id: clientId,
-      client_secret: clientSecret,
-      grant_type: "client_credentials",
-    },
-  );
+  const params = new URLSearchParams({
+    client_id: clientId,
+    client_secret: clientSecret,
+    grant_type: "client_credentials",
+  });
   const res = await fetch("https://id.twitch.tv/oauth2/token", {
     method: "POST",
     body: params,
@@ -22,7 +20,7 @@ export async function getTwitchToken(clientId: string, clientSecret: string) {
   if (!res.ok) {
     throw new Error(`failed to get token: ${res.status} ${await res.text()}`);
   }
-  return await res.json() as {
+  return (await res.json()) as {
     access_token: string;
     expires_in: number;
     token_type: string;
@@ -70,12 +68,12 @@ export async function getLiveStreams(
   ]);
   const res = await fetch(`https://api.twitch.tv/helix/streams?${params}`, {
     headers: {
-      "Authorization": `Bearer ${accessToken}`,
+      Authorization: `Bearer ${accessToken}`,
       "Client-ID": clientId,
     },
   });
   if (!res.ok) {
     throw new Error(`failed to get streams: ${res.status} ${await res.text()}`);
   }
-  return (await res.json() as { data: TwitchStream[] }).data;
+  return ((await res.json()) as { data: TwitchStream[] }).data;
 }

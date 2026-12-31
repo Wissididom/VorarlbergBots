@@ -32,16 +32,19 @@ export function reminderTimeAt(
     day?: number | null;
   },
 ): DateTime | string {
-  const hasDate = options.year != null || options.month != null ||
-    options.day != null;
-  let time = DateTime.fromObject({
-    year: options.year ?? now.year,
-    month: options.month ?? now.month,
-    day: options.day ?? now.day,
-    hour: options.hours,
-    minute: options.minutes,
-    second: options.seconds ?? 0,
-  }, { zone: now.zone });
+  const hasDate =
+    options.year != null || options.month != null || options.day != null;
+  let time = DateTime.fromObject(
+    {
+      year: options.year ?? now.year,
+      month: options.month ?? now.month,
+      day: options.day ?? now.day,
+      hour: options.hours,
+      minute: options.minutes,
+      second: options.seconds ?? 0,
+    },
+    { zone: now.zone },
+  );
   if (!time.isValid) return "Dieses Datum gibt es nicht!";
   if (time <= now) {
     if (hasDate) return "Dieser Zeitpunkt liegt in der Vergangenheit!";

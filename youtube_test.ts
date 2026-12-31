@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { test } from "node:test";
 import type { Client } from "discord.js";
 import { checkYoutubeChannel } from "./background-worker/youtube-worker.ts";
 import type Database from "./database/sqlite.ts";
@@ -17,7 +18,7 @@ function video(id: string, ageMs = 0): YoutubeVideo {
   return { id, title: `Title ${id}`, url, published: Date.now() - ageMs };
 }
 
-Deno.test("parseYoutubeFeed: reads channel and videos", () => {
+test("parseYoutubeFeed: reads channel and videos", () => {
   // Shortened real feed. media:title and the channel's own dates and links
   // must not be mixed up with those of the video.
   const feed = parseYoutubeFeed(`<?xml version="1.0" encoding="UTF-8"?>
@@ -34,23 +35,54 @@ Deno.test("parseYoutubeFeed: reads channel and videos", () => {
 </feed>`);
   assert.deepEqual(feed, {
     channelName: "Kanal & Co",
-    videos: [{
-      id: "abc",
-      title: 'Tom & Jerry <3 "Teil 1"',
-      url: "https://www.youtube.com/watch?v=abc",
-      published: Date.parse("2026-12-23T20:00:01Z"),
-    }],
+    videos: [
+      {
+        id: "abc",
+        title: 'Tom & Jerry <3 "Teil 1"',
+        url: "https://www.youtube.com/watch?v=abc",
+        published: Date.parse("2026-12-23T20:00:01Z"),
+      },
+    ],
   });
 });
 
-Deno.test("parseYoutubeFeed: channel without videos", () => {
+test("parseYoutubeFeed: channel without videos", () => {
   assert.deepEqual(parseYoutubeFeed("<feed><title>Neu</title></feed>"), {
     channelName: "Neu",
     videos: [],
   });
 });
 
-Deno.test("newVideos: unseen, not too old, oldest first", () => {
+test("parseYoutubeFeed: keeps titles as text", () => {
+  const { videos } = parseYoutubeFeed(
+    "<feed><title>x</title>" +
+      ["007", "It&#39;s &#x1F31E;", "&amp;lt;", "<![CDATA[a < b]]>", ""]
+        .map(
+          (title, i) =>
+            `<entry><yt:videoId>0${i}</yt:videoId><title>${title}</title></entry>`,
+        )
+        .join("") +
+      "</feed>",
+  );
+  assert.deepEqual(
+    videos.map(({ id, title }) => [id, title]),
+    [
+      ["00", "007"],
+      ["01", "It's 🌞"],
+      ["02", "&lt;"],
+      ["03", "a < b"],
+      ["04", ""],
+    ],
+  );
+});
+
+test("parseYoutubeFeed: throws for anything but a feed", () => {
+  for (const xml of ["", "<html></html>", "<feed><entry>"]) {
+    assert.throws(() => parseYoutubeFeed(xml));
+  }
+});
+
+test("newVideos: unseen, not too old, oldest first", () => {
   const videos = [
     video("c"),
     video("b", DAY),
@@ -63,13 +95,13 @@ Deno.test("newVideos: unseen, not too old, oldest first", () => {
   );
 });
 
-Deno.test("isChannelId: handles are not accepted", () => {
+test("isChannelId: handles are not accepted", () => {
   assert.equal(isChannelId("UC_x5XG1OV2P6uZZ5FSM9Ttw"), true);
   assert.equal(isChannelId("@GoogleDevelopers"), false);
   assert.equal(isChannelId("UCshort"), false);
 });
 
-Deno.test("formatYoutubeNotification: inserts titles literally", () => {
+test("formatYoutubeNotification: inserts titles literally", () => {
   assert.equal(
     formatYoutubeNotification("{name}: {title} {url} {title}", "Kanal", {
       ...video("x"),
@@ -79,7 +111,7 @@ Deno.test("formatYoutubeNotification: inserts titles literally", () => {
   );
 });
 
-Deno.test("checkYoutubeChannel: announces every video exactly once", async () => {
+test("checkYoutubeChannel: announces every video exactly once", async () => {
   let seen: Set<string> | undefined;
   const db = {
     getSeenYoutubeVideos: () => seen,
@@ -110,12 +142,8 @@ Deno.test("checkYoutubeChannel: announces every video exactly once", async () =>
     const { error } = console;
     console.error = () => {};
     try {
-      await checkYoutubeChannel(
-        client,
-        db,
-        "yt",
-        notifiers,
-        () => Promise.resolve({ channelName: "Kanal", videos }),
+      await checkYoutubeChannel(client, db, "yt", notifiers, () =>
+        Promise.resolve({ channelName: "Kanal", videos }),
       );
     } finally {
       console.error = error;

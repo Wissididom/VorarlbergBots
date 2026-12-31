@@ -5,7 +5,9 @@ import { fetchMember } from "./utils.ts";
 // original is deleted, so that its author can't edit or delete it anymore.
 
 function idsFromEnv(name: string): string[] {
-  return (Deno.env.get(name) ?? "").split(",").map((id) => id.trim())
+  return (process.env[name] ?? "")
+    .split(",")
+    .map((id) => id.trim())
     .filter((id) => id);
 }
 
@@ -38,8 +40,9 @@ export async function handleProtectedChannel(message: Message) {
   if (message.webhookId || message.author.bot || !message.inGuild()) return;
   const { channel } = message;
   if (!("fetchWebhooks" in channel)) return;
-  const member = message.member ??
-    await fetchMember(message.guild.members, message.author);
+  const member =
+    message.member ??
+    (await fetchMember(message.guild.members, message.author));
   if (!member) return; // Already left the server, so the roles are unknown
   const exemptRoleIds = idsFromEnv("DEP_ALLOWED_ROLE_IDS");
   if (exemptRoleIds.some((id) => member.roles.cache.has(id))) return;
@@ -47,14 +50,14 @@ export async function handleProtectedChannel(message: Message) {
   // only deleted after it was reposted.
   const botUser = message.client.user;
   const webhook =
-    (await channel.fetchWebhooks()).find((webhook) =>
-      webhook.owner?.id == botUser.id && webhook.token
+    (await channel.fetchWebhooks()).find(
+      (webhook) => webhook.owner?.id == botUser.id && webhook.token,
     ) ??
-      await channel.createWebhook({
-        name: "Repost-Webhook",
-        avatar: botUser.displayAvatarURL(),
-        reason: "Webhook to delete and repost things",
-      });
+    (await channel.createWebhook({
+      name: "Repost-Webhook",
+      avatar: botUser.displayAvatarURL(),
+      reason: "Webhook to delete and repost things",
+    }));
   const repost = {
     username: member.displayName,
     avatarURL: member.displayAvatarURL(),

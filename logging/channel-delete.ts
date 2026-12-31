@@ -61,16 +61,18 @@ export default async function handleChannelDelete(
     )
     .setFooter({ text: `Kanal-ID: ${channel.id}` })
     .setTimestamp();
-  const deleter = (await fetchAuditLogEntry(
-    channel.guild,
-    AuditLogEvent.ChannelDelete,
-    channel.id,
-  ))?.executor ?? null;
+  const deleter =
+    (
+      await fetchAuditLogEntry(
+        channel.guild,
+        AuditLogEvent.ChannelDelete,
+        channel.id,
+      )
+    )?.executor ?? null;
   if (deleter) {
     embed.addFields({
       name: "Moderator",
-      value:
-        `<@${deleter.id}> (\`${deleter.displayName}\` - \`${deleter.username}\`)`,
+      value: `<@${deleter.id}> (\`${deleter.displayName}\` - \`${deleter.username}\`)`,
       inline: false,
     });
     embed.setFooter({

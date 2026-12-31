@@ -10,7 +10,7 @@ import { isLogged } from "./logging.ts";
 
 /** Days to keep stored messages (MESSAGE_RETENTION_DAYS, default 30, 0 = off). */
 export function retentionDays(): number {
-  const days = Number(Deno.env.get("MESSAGE_RETENTION_DAYS") ?? 30);
+  const days = Number(process.env.MESSAGE_RETENTION_DAYS ?? 30);
   return Number.isFinite(days) && days >= 0 ? days : 30;
 }
 
@@ -23,9 +23,11 @@ async function shouldStore(message: Message): Promise<boolean> {
     channelIds: channelIdsOf(message.channel),
     memberRoleIds: roleIdsOf(message.member),
   };
-  return await isLogged(Events.MessageDelete, ids) ||
-    await isLogged(Events.MessageBulkDelete, ids) ||
-    await isLogged(Events.MessageUpdate, ids);
+  return (
+    (await isLogged(Events.MessageDelete, ids)) ||
+    (await isLogged(Events.MessageBulkDelete, ids)) ||
+    (await isLogged(Events.MessageUpdate, ids))
+  );
 }
 
 /** Stores a new or edited message (or forgets it if it has no text anymore). */

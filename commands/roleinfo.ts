@@ -1,9 +1,9 @@
 import {
-  APIRoleTags,
+  type APIRoleTags,
   EmbedBuilder,
-  Interaction,
+  type Interaction,
   MessageFlags,
-  RoleTagData,
+  type RoleTagData,
   SlashCommandBuilder,
 } from "discord.js";
 import Database from "../database/sqlite.ts";
@@ -34,14 +34,10 @@ const listTags = (tags: RoleTagData | APIRoleTags) => {
     tagList.push("Booster-Rolle dieses Servers");
   }
   if ("subscriptionListingId" in tags) {
-    tagList.push(
-      `Abo-SKU-ID dieser Rolle: ${tags.subscriptionListingId}`,
-    );
+    tagList.push(`Abo-SKU-ID dieser Rolle: ${tags.subscriptionListingId}`);
   }
   if ("subscription_listing_id" in tags) {
-    tagList.push(
-      `Abo-SKU-ID dieser Rolle: ${tags.subscription_listing_id}`,
-    );
+    tagList.push(`Abo-SKU-ID dieser Rolle: ${tags.subscription_listing_id}`);
   }
   return tagList.length > 0 ? tagList.join("\n") : "N/A";
 };
@@ -60,7 +56,7 @@ const exportObj = {
           .setDescription(
             "Die Rolle, dessen Informationen angezeigt werden soll",
           )
-          .setRequired(true)
+          .setRequired(true),
       ),
   runInteraction: async (interaction: Interaction, _db: Database) => {
     if (interaction.guild?.available && interaction.isChatInputCommand()) {
@@ -74,9 +70,10 @@ const exportObj = {
           });
           return;
         }
-        const permissionsArray = typeof role.permissions === "string"
-          ? [role.permissions]
-          : role.permissions.toArray();
+        const permissionsArray =
+          typeof role.permissions === "string"
+            ? [role.permissions]
+            : role.permissions.toArray();
         await interaction.editReply({
           embeds: [
             new EmbedBuilder()
@@ -88,9 +85,10 @@ const exportObj = {
                 { name: "Name", value: role.name },
                 {
                   name: "Farbe",
-                  value: `#${
-                    role.color.toString(16).toUpperCase().padStart(6, "0")
-                  }`,
+                  value: `#${role.color
+                    .toString(16)
+                    .toUpperCase()
+                    .padStart(6, "0")}`,
                 },
                 {
                   name: "Separat angezeigt",
@@ -108,9 +106,10 @@ const exportObj = {
                 },
                 {
                   name: "Berechtigungen",
-                  value: permissionsArray.length > 0
-                    ? permissionsArray.join(", ")
-                    : "Keine Berechtigungen",
+                  value:
+                    permissionsArray.length > 0
+                      ? permissionsArray.join(", ")
+                      : "Keine Berechtigungen",
                 },
                 { name: "Position", value: `#${role.position}` },
                 {

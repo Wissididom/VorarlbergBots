@@ -1,4 +1,8 @@
-import { EmbedBuilder, Interaction, SlashCommandBuilder } from "discord.js";
+import {
+  EmbedBuilder,
+  type Interaction,
+  SlashCommandBuilder,
+} from "discord.js";
 import Database from "../database/sqlite.ts";
 
 const exportObj = {

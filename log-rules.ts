@@ -35,9 +35,11 @@ export function matchesIgnoreLists(
     const ignored = [...(config[list] ?? []), ...(event?.[list] ?? [])];
     return candidates.some((id) => id != null && ignored.includes(id));
   };
-  return matches("ignoredChannels", ids.channelIds) ||
+  return (
+    matches("ignoredChannels", ids.channelIds) ||
     matches("ignoredRoles", ids.roleIds) ||
-    matches("ignoredMemberRoles", ids.memberRoleIds);
+    matches("ignoredMemberRoles", ids.memberRoleIds)
+  );
 }
 
 type ChannelLike = {

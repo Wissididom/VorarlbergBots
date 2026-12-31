@@ -1,20 +1,24 @@
 import { Client, EmbedBuilder } from "discord.js";
 import Database from "../database/sqlite.ts";
 import { missingEnv, missingFiles } from "../features.ts";
-import { getCachedAppToken, getLiveStreams, TwitchStream } from "../twitch.ts";
+import {
+  getCachedAppToken,
+  getLiveStreams,
+  type TwitchStream,
+} from "../twitch.ts";
 import {
   formatNotification,
   LiveTracker,
   loadTwitchNotifiers,
   streamUrl,
-  TwitchNotifier,
+  type TwitchNotifier,
 } from "../twitch-notifications.ts";
 
 const tracker = new LiveTracker();
 
 function notifiersFor(notifiers: TwitchNotifier[], stream: TwitchStream) {
-  return notifiers.filter((notifier) =>
-    notifier.twitchLogin.toLowerCase() == stream.user_login
+  return notifiers.filter(
+    (notifier) => notifier.twitchLogin.toLowerCase() == stream.user_login,
   );
 }
 
@@ -55,8 +59,8 @@ const exportObj = {
     ...missingFiles("twitch-notifications.json"),
   ],
   run: async (client: Client, _db: Database) => {
-    const clientId = Deno.env.get("TWITCH_CLIENT_ID");
-    const clientSecret = Deno.env.get("TWITCH_CLIENT_SECRET");
+    const clientId = process.env.TWITCH_CLIENT_ID;
+    const clientSecret = process.env.TWITCH_CLIENT_SECRET;
     if (!clientId || !clientSecret) return;
     const notifiers = await loadTwitchNotifiers();
     if (notifiers.length == 0) return;
@@ -74,9 +78,10 @@ const exportObj = {
         .addFields({ name: "Kategorie", value: stream.game_name || "N/A" })
         .setImage(
           // Cache buster, so Discord doesn't show an old thumbnail.
-          `${
-            stream.thumbnail_url.replace("{width}x{height}", "1280x720")
-          }?t=${Date.now()}`,
+          `${stream.thumbnail_url.replace(
+            "{width}x{height}",
+            "1280x720",
+          )}?t=${Date.now()}`,
         )
         .setTimestamp(new Date(stream.started_at));
       for (const notifier of notifiersFor(notifiers, stream)) {
