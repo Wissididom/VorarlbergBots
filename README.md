@@ -169,6 +169,7 @@ und im selben Arbeitsverzeichnis):
 | `LEVELUP_MESSAGE`                           | Level-Up-Nachricht; `{player}` und `{level}` werden ersetzt                                                                         |
 | `LEVELUP_CHANNEL`                           | Kanal-ID, `DM` oder leer (= Kanal der Nachricht)                                                                                    |
 | `HONEYPOT_CHANNEL`                          | Kanal, in dem jede Nachricht eines Nicht-Admins zu einem Softban führt (gegen gehackte Accounts)                                    |
+| `HONEYPOT_LOG_CHANNEL`                      | Kanal, in dem ausgelöste Honeypots geloggt werden (leer = kein Log)                                                                 |
 | `DEP_ALLOWED_CHANNEL_IDS`                   | Geschützte Kanäle, durch Kommas getrennt, siehe [unten](#geschützte-kanäle)                                                         |
 | `DEP_ALLOWED_ROLE_IDS`                      | Rollen, deren Nachrichten in geschützten Kanälen nicht ersetzt werden, durch Kommas getrennt                                        |
 | `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET` | Twitch-App für die Bonbon-Erinnerung                                                                                                |
