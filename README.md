@@ -2,7 +2,9 @@
 
 Gemeinsamer Code mehrerer Discord-Bots. Jeder Bot ist eine eigene Instanz mit
 eigenem Arbeitsverzeichnis: eigene Discord-App, `.env`, Konfigurationsdateien
-und Datenbank. Eine Instanz ist für genau einen Server gedacht.
+und Datenbank. Eine Instanz ist für genau einen Server gedacht:
+Andere Server als den aus `GUILD` verlässt der Bot automatisch, beim Start und
+sobald er hinzugefügt wird.
 
 ## Funktionen
 
@@ -152,7 +154,7 @@ node --env-file=.env <Pfad zum entpackten Paket>/main.ts
 | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `DISCORD_TOKEN`                             | Token des Discord-Bots                                                                                                              |
 | `BOT_OWNER_USER_ID`                         | Discord-ID des Bot-Besitzers (für `/set-avatar`, `/set-banner`, `/set-username` u. a.)                                              |
-| `GUILD`                                     | ID des Servers, auf dem der Bot läuft (Pflicht)                                                                                     |
+| `GUILD`                                     | ID des Servers, auf dem der Bot läuft (Pflicht). Alle anderen Server verlässt er                                                    |
 | `TIMEZONE`                                  | Zeitzone für alle geplanten Aufgaben und Geburtstage, z. B. `Europe/Berlin` (früher `BIRTHDAY_TIMEZONE`, wird weiterhin akzeptiert) |
 | `ACTIVITY_NAME`                             | Status des Bots („Schaut … zu“), z. B. `twitch.tv/lamalian`; leer = kein Status                                                     |
 | `BIRTHDAY_WISHING_CHANNEL`                  | Kanal-ID für Geburtstagsnachrichten oder `DM` für eine Direktnachricht                                                              |

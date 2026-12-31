@@ -51,6 +51,7 @@ import {
   protectedChannelIds,
   wasReposted,
 } from "./protected-channels.ts";
+import { leaveOtherServer } from "./other-servers.ts";
 import { rememberRemovedMember } from "./member-history.ts";
 import { forgetStoredMessage, storeMessage } from "./message-store.ts";
 
@@ -112,14 +113,11 @@ client.on(Events.ClientReady, async () => {
     await getDatabase().close();
     process.exit(EXIT_CONFIG);
   }
-  console.log(`Server: ${client.guilds.cache.get(guildId!)?.name}`);
-  const others = client.guilds.cache.filter((guild) => guild.id != guildId);
-  if (others.size > 0) {
-    console.warn(
-      `The bot is also on other servers, but an instance is meant for one. Their logs and levels get mixed up: ${others
-        .map((guild) => `${guild.name} (${guild.id})`)
-        .join(", ")}`,
-    );
+  const guild = client.guilds.cache.get(guildId!)!; // Checked above
+  console.log(`Server: ${guild.name}`);
+  // Also catches servers the bot was added to while it was offline.
+  for (const joined of client.guilds.cache.values()) {
+    await leaveOtherServer(joined);
   }
   console.log(
     `Levelling: ${isLevellingEnabled() ? "on" : "off"}, honeypot: ${
@@ -140,17 +138,17 @@ client.on(Events.ClientReady, async () => {
   scheduleWorkers(client, getDatabase());
   // Load every member once, so leave/kick/ban logs always know a member's
   // roles and join date. discord.js keeps the cache up to date afterwards.
-  for (const guild of client.guilds.cache.values()) {
-    guild.members
-      .fetch()
-      .then((members) =>
-        console.log(`Cached ${members.size} members of ${guild.name}`),
-      )
-      .catch((err) =>
-        console.error(`Failed to fetch members of ${guild.name}:`, err),
-      );
-  }
+  guild.members
+    .fetch()
+    .then((members) =>
+      console.log(`Cached ${members.size} members of ${guild.name}`),
+    )
+    .catch((err) =>
+      console.error(`Failed to fetch members of ${guild.name}:`, err),
+    );
 });
+
+client.on(Events.GuildCreate, leaveOtherServer);
 
 client.on(Events.MessageCreate, async (msg: Message) => {
   storeMessage(msg).catch((err) =>
