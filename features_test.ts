@@ -39,12 +39,12 @@ test("isEnabled: only if no settings are missing", () => {
 test("isLevellingEnabled: only for true", () => {
   const previous = process.env.USE_LEVELLING;
   try {
-    for (
-      const [value, expected] of [["true", true], ["TRUE", true], [
-        "false",
-        false,
-      ], ["", false]] as const
-    ) {
+    for (const [value, expected] of [
+      ["true", true],
+      ["TRUE", true],
+      ["false", false],
+      ["", false],
+    ] as const) {
       process.env.USE_LEVELLING = value;
       assert.equal(isLevellingEnabled(), expected);
     }

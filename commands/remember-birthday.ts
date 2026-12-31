@@ -1,4 +1,8 @@
-import { EmbedBuilder, type Interaction, SlashCommandBuilder } from "discord.js";
+import {
+  EmbedBuilder,
+  type Interaction,
+  SlashCommandBuilder,
+} from "discord.js";
 import { DateTime } from "luxon";
 import {
   formatBirthday,
@@ -22,7 +26,7 @@ const exportObj = {
           .setDescription("Der Geburtstag (1-31)")
           .setRequired(true)
           .setMinValue(1)
-          .setMaxValue(31)
+          .setMaxValue(31),
       )
       .addIntegerOption((option) =>
         option
@@ -30,14 +34,14 @@ const exportObj = {
           .setDescription("Der Geburtsmonat (1-12)")
           .setRequired(true)
           .setMinValue(1)
-          .setMaxValue(12)
+          .setMaxValue(12),
       )
       .addIntegerOption((option) =>
         option
           .setName("year")
           .setDescription("Das Geburtsjahr (vierstellig)")
           .setRequired(false)
-          .setMinValue(MIN_BIRTH_YEAR)
+          .setMinValue(MIN_BIRTH_YEAR),
       ),
   runInteraction: async (interaction: Interaction, db: Database) => {
     if (interaction.guild?.available && interaction.isChatInputCommand()) {

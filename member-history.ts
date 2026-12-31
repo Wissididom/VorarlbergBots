@@ -26,8 +26,7 @@ export function rememberRemovedMember(
 }
 
 export type Membership =
-  | ({ wasMember: true } & RemovedMember)
-  | { wasMember: false };
+  ({ wasMember: true } & RemovedMember) | { wasMember: false };
 
 /**
  * Whether `userId` was a member of `guild` when they were banned. If the

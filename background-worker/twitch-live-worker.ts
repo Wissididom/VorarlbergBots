@@ -1,7 +1,11 @@
 import { Client, EmbedBuilder } from "discord.js";
 import Database from "../database/sqlite.ts";
 import { missingEnv, missingFiles } from "../features.ts";
-import { getCachedAppToken, getLiveStreams, type TwitchStream } from "../twitch.ts";
+import {
+  getCachedAppToken,
+  getLiveStreams,
+  type TwitchStream,
+} from "../twitch.ts";
 import {
   formatNotification,
   LiveTracker,
@@ -13,8 +17,8 @@ import {
 const tracker = new LiveTracker();
 
 function notifiersFor(notifiers: TwitchNotifier[], stream: TwitchStream) {
-  return notifiers.filter((notifier) =>
-    notifier.twitchLogin.toLowerCase() == stream.user_login
+  return notifiers.filter(
+    (notifier) => notifier.twitchLogin.toLowerCase() == stream.user_login,
   );
 }
 
@@ -74,9 +78,10 @@ const exportObj = {
         .addFields({ name: "Kategorie", value: stream.game_name || "N/A" })
         .setImage(
           // Cache buster, so Discord doesn't show an old thumbnail.
-          `${
-            stream.thumbnail_url.replace("{width}x{height}", "1280x720")
-          }?t=${Date.now()}`,
+          `${stream.thumbnail_url.replace(
+            "{width}x{height}",
+            "1280x720",
+          )}?t=${Date.now()}`,
         )
         .setTimestamp(new Date(stream.started_at));
       for (const notifier of notifiersFor(notifiers, stream)) {

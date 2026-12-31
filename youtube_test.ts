@@ -35,12 +35,14 @@ test("parseYoutubeFeed: reads channel and videos", () => {
 </feed>`);
   assert.deepEqual(feed, {
     channelName: "Kanal & Co",
-    videos: [{
-      id: "abc",
-      title: 'Tom & Jerry <3 "Teil 1"',
-      url: "https://www.youtube.com/watch?v=abc",
-      published: Date.parse("2026-12-23T20:00:01Z"),
-    }],
+    videos: [
+      {
+        id: "abc",
+        title: 'Tom & Jerry <3 "Teil 1"',
+        url: "https://www.youtube.com/watch?v=abc",
+        published: Date.parse("2026-12-23T20:00:01Z"),
+      },
+    ],
   });
 });
 
@@ -55,17 +57,23 @@ test("parseYoutubeFeed: keeps titles as text", () => {
   const { videos } = parseYoutubeFeed(
     "<feed><title>x</title>" +
       ["007", "It&#39;s &#x1F31E;", "&amp;lt;", "<![CDATA[a < b]]>", ""]
-        .map((title, i) =>
-          `<entry><yt:videoId>0${i}</yt:videoId><title>${title}</title></entry>`
-        ).join("") + "</feed>",
+        .map(
+          (title, i) =>
+            `<entry><yt:videoId>0${i}</yt:videoId><title>${title}</title></entry>`,
+        )
+        .join("") +
+      "</feed>",
   );
-  assert.deepEqual(videos.map(({ id, title }) => [id, title]), [
-    ["00", "007"],
-    ["01", "It's 🌞"],
-    ["02", "&lt;"],
-    ["03", "a < b"],
-    ["04", ""],
-  ]);
+  assert.deepEqual(
+    videos.map(({ id, title }) => [id, title]),
+    [
+      ["00", "007"],
+      ["01", "It's 🌞"],
+      ["02", "&lt;"],
+      ["03", "a < b"],
+      ["04", ""],
+    ],
+  );
 });
 
 test("parseYoutubeFeed: throws for anything but a feed", () => {
@@ -134,12 +142,8 @@ test("checkYoutubeChannel: announces every video exactly once", async () => {
     const { error } = console;
     console.error = () => {};
     try {
-      await checkYoutubeChannel(
-        client,
-        db,
-        "yt",
-        notifiers,
-        () => Promise.resolve({ channelName: "Kanal", videos }),
+      await checkYoutubeChannel(client, db, "yt", notifiers, () =>
+        Promise.resolve({ channelName: "Kanal", videos }),
       );
     } finally {
       console.error = error;

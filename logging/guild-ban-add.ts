@@ -24,14 +24,18 @@ export default async function handleGuildBanAdd(ban: GuildBan) {
     { name: "avatar.gif" },
   );
   const membership = await getMembershipAtBan(ban.guild, ban.user.id);
-  const joinedTimestamp = membership.wasMember && membership.joinedTimestamp
-    ? Math.floor(membership.joinedTimestamp / 1000)
-    : null;
-  const banner = (await fetchAuditLogEntry(
-    ban.guild,
-    AuditLogEvent.MemberBanAdd,
-    ban.user.id,
-  ))?.executor ?? null;
+  const joinedTimestamp =
+    membership.wasMember && membership.joinedTimestamp
+      ? Math.floor(membership.joinedTimestamp / 1000)
+      : null;
+  const banner =
+    (
+      await fetchAuditLogEntry(
+        ban.guild,
+        AuditLogEvent.MemberBanAdd,
+        ban.user.id,
+      )
+    )?.executor ?? null;
   await logChannel.send({
     embeds: [
       new EmbedBuilder()
@@ -57,18 +61,22 @@ export default async function handleGuildBanAdd(ban: GuildBan) {
             inline: true,
           },
           ...(membership.wasMember
-            ? [{
-              name: "Server beigetreten",
-              value: joinedTimestamp
-                ? `<t:${joinedTimestamp}:F> (<t:${joinedTimestamp}:R>)`
-                : "Unbekannt",
-              inline: true,
-            }, {
-              name: "Rollen",
-              value: membership.roleIds.map((id) => `<@&${id}>`).join(", ") ||
-                "Keine",
-              inline: false,
-            }]
+            ? [
+                {
+                  name: "Server beigetreten",
+                  value: joinedTimestamp
+                    ? `<t:${joinedTimestamp}:F> (<t:${joinedTimestamp}:R>)`
+                    : "Unbekannt",
+                  inline: true,
+                },
+                {
+                  name: "Rollen",
+                  value:
+                    membership.roleIds.map((id) => `<@&${id}>`).join(", ") ||
+                    "Keine",
+                  inline: false,
+                },
+              ]
             : []),
           {
             name: "Moderator",

@@ -18,13 +18,13 @@ const exportObj = {
         option
           .setName("user")
           .setDescription("Der User, der entbannt werden soll")
-          .setRequired(true)
+          .setRequired(true),
       )
       .addStringOption((option) =>
         option
           .setName("reason")
           .setDescription("Die Begründung für die Entbannung")
-          .setRequired(false)
+          .setRequired(false),
       ),
   runInteraction: async (interaction: Interaction, _db: Database) => {
     if (interaction.guild?.available && interaction.isChatInputCommand()) {
@@ -50,15 +50,13 @@ const exportObj = {
           });
         } else {
           await interaction.editReply({
-            content:
-              `Wie hast du es geschafft keinen User anzugeben? Der User kann nicht entbannt werden, da ich nicht weiß, welcher User gemeint ist!`,
+            content: `Wie hast du es geschafft keinen User anzugeben? Der User kann nicht entbannt werden, da ich nicht weiß, welcher User gemeint ist!`,
           });
         }
       } catch (err) {
         if ((err as Error).name == "DiscordAPIError[10026]") {
           await interaction.editReply({
-            content:
-              `${user?.tag} scheint nicht gebannt zu sein (entweder wurde bereits entbannt oder der User war nie gebannt)!`,
+            content: `${user?.tag} scheint nicht gebannt zu sein (entweder wurde bereits entbannt oder der User war nie gebannt)!`,
           });
           return;
         }

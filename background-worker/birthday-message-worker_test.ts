@@ -22,8 +22,8 @@ async function send(env: Record<string, string>, age: number | null) {
     BIRTHDAY_PING: "",
     ...env,
   };
-  const previous = Object.keys(values).map((key) =>
-    [key, process.env[key]] as const
+  const previous = Object.keys(values).map(
+    (key) => [key, process.env[key]] as const,
   );
   try {
     for (const [key, value] of Object.entries(values)) process.env[key] = value;
@@ -46,10 +46,12 @@ test("sendBirthdayMessage: to the channel without a ping by default", async () =
 test("sendBirthdayMessage: as DM and with a ping if configured", async () => {
   assert.deepEqual(
     await send({ BIRTHDAY_WISHING_CHANNEL: "DM", BIRTHDAY_PING: "true" }, 30),
-    [{
-      to: "user 1",
-      content: "Hi <@1> (30)",
-      allowedMentions: { users: ["1"] },
-    }],
+    [
+      {
+        to: "user 1",
+        content: "Hi <@1> (30)",
+        allowedMentions: { users: ["1"] },
+      },
+    ],
   );
 });

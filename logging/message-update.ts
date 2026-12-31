@@ -27,18 +27,21 @@ export default async function handleMessageUpdate(
       channelIds: channelIdsOf(newMessage.channel),
       memberRoleIds: roleIdsOf(newMessage.member),
     })
-  ) return;
+  )
+    return;
   const timestamp = Math.floor(
     new Date(newMessage.createdTimestamp).getTime() / 1000,
   );
   const author = newMessage.member
     ? `<@${newMessage.member.id}> (\`${newMessage.member.displayName}\` - \`${newMessage.member.user.username}\`)`
     : newMessage.author
-    ? `<@${newMessage.author.id}> (\`${newMessage.author.displayName}\` - \`${newMessage.author.username}\`)`
-    : "N/A";
+      ? `<@${newMessage.author.id}> (\`${newMessage.author.displayName}\` - \`${newMessage.author.username}\`)`
+      : "N/A";
   // Not cached (e.g. sent before a restart): use the stored copy, if any.
-  const oldContent = oldMessage.content ??
-    getDatabase().getStoredMessage(newMessage.id)?.content ?? null;
+  const oldContent =
+    oldMessage.content ??
+    getDatabase().getStoredMessage(newMessage.id)?.content ??
+    null;
   if (oldContent == newMessage.content) {
     // Don't handle event if content is the same
     return;
@@ -49,8 +52,7 @@ export default async function handleMessageUpdate(
   let description;
   if (oldContent) {
     if (newMessage.content) {
-      description =
-        `**alte Nachricht**:\n${oldText}\n\n**neue Nachricht**:\n${newText}`;
+      description = `**alte Nachricht**:\n${oldText}\n\n**neue Nachricht**:\n${newText}`;
     } else {
       description = `**alte Nachricht**:\n${oldText}`;
     }

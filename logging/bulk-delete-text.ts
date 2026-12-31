@@ -11,10 +11,12 @@ export function formatDeletedMessage(
   stored: StoredMessage | undefined,
   timezone: string | undefined,
 ): string {
-  const time = DateTime.fromMillis(message.createdTimestamp).setZone(timezone)
+  const time = DateTime.fromMillis(message.createdTimestamp)
+    .setZone(timezone)
     .toFormat("dd.MM.yyyy HH:mm:ss");
   const authorId = message.author?.id ?? stored?.authorId;
-  const username = message.author?.username ??
+  const username =
+    message.author?.username ??
     (authorId && message.client.users.cache.get(authorId)?.username);
   const author = authorId
     ? `${username ?? "Unbekannter Name"} (${authorId})`

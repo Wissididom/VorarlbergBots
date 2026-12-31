@@ -18,7 +18,7 @@ const exportObj = {
         option
           .setName("user")
           .setDescription("Der User, dessen Geburtstag gelöscht werden soll")
-          .setRequired(true)
+          .setRequired(true),
       ),
   runInteraction: async (interaction: Interaction, db: Database) => {
     if (interaction.guild?.available && interaction.isChatInputCommand()) {
@@ -60,8 +60,8 @@ const exportObj = {
             new EmbedBuilder().setDescription(
               user
                 ? `Geburtstag von <@${user.id}> konnte nicht gelöscht werden: ${
-                  (err as Error).message
-                }`
+                    (err as Error).message
+                  }`
                 : "Es wurde eine Ausnahme geworfen und es war kein User angegeben! Wie hast du das geschafft?!",
             ),
           ],

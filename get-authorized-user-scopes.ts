@@ -15,7 +15,7 @@ async function getAuthorizationByUsers(
     {
       method: "GET",
       headers: {
-        "Authorization": `Bearer ${accessToken}`,
+        Authorization: `Bearer ${accessToken}`,
         "Client-ID": clientId,
       },
     },

@@ -17,18 +17,20 @@ async function getLevellingRankResponseObject(db: Database, user: User) {
       const level = getLevel(xp);
       return {
         embeds: [
-          new EmbedBuilder().setTitle(`Dein Rang`).addFields(
-            {
-              name: "User",
-              value:
-                `<@${user.id}> (\`${user.displayName}\` - \`${user.username}\`)`,
-            },
-            { name: "Rank", value: `#${i + 1}` },
-            {
-              name: "Level",
-              value: `${level} (${xp} / ${getXpForLevel(level + 1)} XP)`,
-            },
-          ).setFooter({ text: `Nutzer-ID: ${user.id}` }),
+          new EmbedBuilder()
+            .setTitle(`Dein Rang`)
+            .addFields(
+              {
+                name: "User",
+                value: `<@${user.id}> (\`${user.displayName}\` - \`${user.username}\`)`,
+              },
+              { name: "Rank", value: `#${i + 1}` },
+              {
+                name: "Level",
+                value: `${level} (${xp} / ${getXpForLevel(level + 1)} XP)`,
+              },
+            )
+            .setFooter({ text: `Nutzer-ID: ${user.id}` }),
         ],
       };
     }
@@ -58,13 +60,13 @@ const exportObj = {
         option
           .setName("user")
           .setDescription("Der User, dessen Rang abgefragt werden soll")
-          .setRequired(false)
+          .setRequired(false),
       )
       .addBooleanOption((option) =>
         option
           .setName("public")
           .setDescription("Ob die Antwort des Bots öffentlich sein soll")
-          .setRequired(false)
+          .setRequired(false),
       ),
   runInteraction: async (interaction: Interaction, db: Database) => {
     if (interaction.guild?.available && interaction.isChatInputCommand()) {

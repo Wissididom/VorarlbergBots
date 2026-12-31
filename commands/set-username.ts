@@ -19,7 +19,7 @@ const exportObj = {
         option
           .setName("username")
           .setDescription("Der neue Username des Bots")
-          .setRequired(true)
+          .setRequired(true),
       ),
   runInteraction: async (interaction: Interaction, _db: Database) => {
     if (interaction.guild?.available && interaction.isChatInputCommand()) {

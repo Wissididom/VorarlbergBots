@@ -1,4 +1,8 @@
-import { type Interaction, MessageFlags, SlashCommandBuilder } from "discord.js";
+import {
+  type Interaction,
+  MessageFlags,
+  SlashCommandBuilder,
+} from "discord.js";
 import Database from "../database/sqlite.ts";
 
 const exportObj = {
@@ -14,7 +18,7 @@ const exportObj = {
         option
           .setName("banner")
           .setDescription("Der neue Banner des Bots")
-          .setRequired(true)
+          .setRequired(true),
       ),
   runInteraction: async (interaction: Interaction, _db: Database) => {
     if (interaction.guild?.available && interaction.isChatInputCommand()) {

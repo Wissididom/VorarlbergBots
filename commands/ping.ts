@@ -20,7 +20,7 @@ const exportObj = {
           .setDescription(
             "Ob die Antwort auf diesen Command für jeden auf dem Server sichtbar sein soll",
           )
-          .setRequired(false)
+          .setRequired(false),
       ),
   runInteraction: async (interaction: Interaction, _db: Database) => {
     if (interaction.guild?.available && interaction.isChatInputCommand()) {
@@ -54,10 +54,10 @@ const exportObj = {
                   name: "Bot-Owner-Name",
                   value: process.env.BOT_OWNER_USER_ID
                     ? (
-                      await interaction.client.users.fetch(
-                        process.env.BOT_OWNER_USER_ID,
-                      )
-                    )?.username
+                        await interaction.client.users.fetch(
+                          process.env.BOT_OWNER_USER_ID,
+                        )
+                      )?.username
                     : "N/A",
                 },
                 {
@@ -68,16 +68,15 @@ const exportObj = {
                 },
                 {
                   name: "Läuft mit",
-                  value:
-                    `Node.js ${process.versions.node} (V8: ${process.versions.v8})`,
+                  value: `Node.js ${process.versions.node} (V8: ${process.versions.v8})`,
                 },
                 {
                   name: "Laufzeit",
-                  value: `${interaction.client.uptime / 1000}s - <t:${
-                    Math.round((now - interaction.client.uptime) / 1000)
-                  }:F> (<t:${
-                    Math.round((now - interaction.client.uptime) / 1000)
-                  }:R>)`,
+                  value: `${interaction.client.uptime / 1000}s - <t:${Math.round(
+                    (now - interaction.client.uptime) / 1000,
+                  )}:F> (<t:${Math.round(
+                    (now - interaction.client.uptime) / 1000,
+                  )}:R>)`,
                 },
               )
               .setThumbnail(interaction.guild.iconURL()),

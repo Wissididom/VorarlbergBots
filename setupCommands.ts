@@ -16,13 +16,13 @@ export async function registerCommands(token: string) {
   console.log(
     `Started refreshing ${registerArray.length} application (/) commands.`,
   );
-  const user = await rest.get(Routes.user()) as RESTGetAPICurrentUserResult;
-  const data = await rest.put(Routes.applicationCommands(user.id), {
+  const user = (await rest.get(Routes.user())) as RESTGetAPICurrentUserResult;
+  const data = (await rest.put(Routes.applicationCommands(user.id), {
     body: registerArray,
-  }) as RESTPutAPIApplicationCommandsResult;
+  })) as RESTPutAPIApplicationCommandsResult;
   console.log(
-    `Successfully reloaded ${data.length} application (/) commands: ${
-      data.map((command) => command.name).join(", ")
-    }`,
+    `Successfully reloaded ${data.length} application (/) commands: ${data
+      .map((command) => command.name)
+      .join(", ")}`,
   );
 }

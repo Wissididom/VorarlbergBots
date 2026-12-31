@@ -44,9 +44,10 @@ export default async function handleGuildRoleDelete(role: Role) {
       },
       {
         name: "Rechte",
-        value: permissionArray && permissionArray.length > 0
-          ? permissionArray.join(", ")
-          : "Keine Rechte",
+        value:
+          permissionArray && permissionArray.length > 0
+            ? permissionArray.join(", ")
+            : "Keine Rechte",
         inline: true,
       },
       {
@@ -63,8 +64,7 @@ export default async function handleGuildRoleDelete(role: Role) {
   if (deleter) {
     embed.addFields({
       name: "Moderator",
-      value:
-        `<@${deleter.id}> (\`${deleter.displayName}\` - \`${deleter.username}\`)`,
+      value: `<@${deleter.id}> (\`${deleter.displayName}\` - \`${deleter.username}\`)`,
       inline: false,
     });
     embed.setFooter({

@@ -45,14 +45,16 @@ test("reminderTimeAt: time already passed moves to tomorrow", () => {
 
 test("reminderTimeAt: full date", () => {
   assert.equal(
-    iso(reminderTimeAt(now, {
-      hours: 8,
-      minutes: 30,
-      seconds: 15,
-      year: 2027,
-      month: 6,
-      day: 1,
-    })),
+    iso(
+      reminderTimeAt(now, {
+        hours: 8,
+        minutes: 30,
+        seconds: 15,
+        year: 2027,
+        month: 6,
+        day: 1,
+      }),
+    ),
     "2027-06-01T08:30:15+02:00",
   );
 });

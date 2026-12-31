@@ -20,7 +20,8 @@ async function handle(
   process.env.DEP_ALLOWED_CHANNEL_IDS = "protected, other";
   process.env.DEP_ALLOWED_ROLE_IDS = "exempt";
   const sent: Sent[] = [];
-  let deleted = 0, created = 0;
+  let deleted = 0,
+    created = 0;
   const displayAvatarURL = () => "https://example.com/avatar.png";
   const webhook = {
     owner: { id: "bot" },
@@ -111,15 +112,13 @@ test("handleProtectedChannel: a later deletion is logged if deleting failed", as
 });
 
 test("handleProtectedChannel: skips other channels, bots and exempt roles", async () => {
-  for (
-    const options of [
-      { channelId: "unlisted" },
-      { roles: ["exempt"] },
-      { data: { webhookId: "1" } },
-      { data: { author: { id: "5", bot: true } } },
-      { data: { inGuild: () => false } },
-    ]
-  ) {
+  for (const options of [
+    { channelId: "unlisted" },
+    { roles: ["exempt"] },
+    { data: { webhookId: "1" } },
+    { data: { author: { id: "5", bot: true } } },
+    { data: { inGuild: () => false } },
+  ]) {
     const { sent, deleted } = await handle(options);
     assert.deepEqual([sent.length, deleted], [0, 0]);
   }
@@ -130,6 +129,9 @@ test("handleProtectedChannel: uses the ID if Discord rejects the name", async ()
     'Invalid Form Body\nusername[USERNAME_INVALID_CONTAINS]: Username cannot contain "discord"',
   );
   const { sent, deleted } = await handle({ usernameError });
-  assert.deepEqual(sent.map((message) => message.username), ["Nutzer 5"]);
+  assert.deepEqual(
+    sent.map((message) => message.username),
+    ["Nutzer 5"],
+  );
   assert.equal(deleted, 1);
 });

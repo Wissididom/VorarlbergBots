@@ -116,9 +116,9 @@ client.on(Events.ClientReady, async () => {
   const others = client.guilds.cache.filter((guild) => guild.id != guildId);
   if (others.size > 0) {
     console.warn(
-      `The bot is also on other servers, but an instance is meant for one. Their logs and levels get mixed up: ${
-        others.map((guild) => `${guild.name} (${guild.id})`).join(", ")
-      }`,
+      `The bot is also on other servers, but an instance is meant for one. Their logs and levels get mixed up: ${others
+        .map((guild) => `${guild.name} (${guild.id})`)
+        .join(", ")}`,
     );
   }
   console.log(
@@ -141,19 +141,20 @@ client.on(Events.ClientReady, async () => {
   // Load every member once, so leave/kick/ban logs always know a member's
   // roles and join date. discord.js keeps the cache up to date afterwards.
   for (const guild of client.guilds.cache.values()) {
-    guild.members.fetch()
+    guild.members
+      .fetch()
       .then((members) =>
-        console.log(`Cached ${members.size} members of ${guild.name}`)
+        console.log(`Cached ${members.size} members of ${guild.name}`),
       )
       .catch((err) =>
-        console.error(`Failed to fetch members of ${guild.name}:`, err)
+        console.error(`Failed to fetch members of ${guild.name}:`, err),
       );
   }
 });
 
 client.on(Events.MessageCreate, async (msg: Message) => {
   storeMessage(msg).catch((err) =>
-    console.error(`Failed to store message ${msg.id}:`, err)
+    console.error(`Failed to store message ${msg.id}:`, err),
   );
   if (msg.author.system || msg.author.bot) return;
   const honeypotTriggered = await handleHoneypot(msg, {

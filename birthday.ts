@@ -16,8 +16,10 @@ export function isValidBirthday(birthday: BirthDate, now: DateTime): boolean {
   if (!isCalendarDate(birthday)) return false;
   const { year, month, day } = birthday;
   if (year == null) return true;
-  return year >= MIN_BIRTH_YEAR &&
-    DateTime.fromObject({ year, month, day }, { zone: now.zone }) <= now;
+  return (
+    year >= MIN_BIRTH_YEAR &&
+    DateTime.fromObject({ year, month, day }, { zone: now.zone }) <= now
+  );
 }
 
 /** Birthday like "05.12.1990", or "05.12.????" if the year is unknown. */
@@ -94,7 +96,7 @@ export function getUpcomingBirthdays<T extends BirthDate>(
       age: ageInYear(birthday, date.year),
     });
   }
-  return [...groups.values()].sort((a, b) =>
-    a.date.toMillis() - b.date.toMillis()
+  return [...groups.values()].sort(
+    (a, b) => a.date.toMillis() - b.date.toMillis(),
   );
 }

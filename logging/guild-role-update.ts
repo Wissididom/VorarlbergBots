@@ -41,8 +41,7 @@ export default async function handleGuildRoleUpdate(
   if (oldRole.icon != newRole.icon) {
     embed.addFields({
       name: "Icon",
-      value:
-        `[altes Icon](${oldRole.iconURL()}) -> [neues Icon](${newRole.iconURL()})`,
+      value: `[altes Icon](${oldRole.iconURL()}) -> [neues Icon](${newRole.iconURL()})`,
       inline: true,
     });
     fieldsAdded = true;
@@ -99,16 +98,18 @@ export default async function handleGuildRoleUpdate(
       fieldsAdded = true;
     }
   }
-  const updater = (await fetchAuditLogEntry(
-    newRole.guild,
-    AuditLogEvent.RoleUpdate,
-    newRole.id,
-  ))?.executor ?? null;
+  const updater =
+    (
+      await fetchAuditLogEntry(
+        newRole.guild,
+        AuditLogEvent.RoleUpdate,
+        newRole.id,
+      )
+    )?.executor ?? null;
   if (updater) {
     embed.addFields({
       name: "Moderator",
-      value:
-        `<@${updater.id}> (\`${updater.displayName}\` - \`${updater.username}\`)`,
+      value: `<@${updater.id}> (\`${updater.displayName}\` - \`${updater.username}\`)`,
       inline: false,
     });
     embed.setFooter({

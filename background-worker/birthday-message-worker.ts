@@ -14,17 +14,19 @@ export async function sendBirthdayMessage(
   userId: string,
   age: number | null,
 ) {
-  const template = age == null
-    ? process.env.BIRTHDAY_WISHING_MESSAGE
-    : process.env.BIRTHDAY_WISHING_MESSAGE_WITH_AGE;
+  const template =
+    age == null
+      ? process.env.BIRTHDAY_WISHING_MESSAGE
+      : process.env.BIRTHDAY_WISHING_MESSAGE_WITH_AGE;
   if (!template) {
     console.warn("Missing birthday message template");
     return;
   }
   const channelId = process.env.BIRTHDAY_WISHING_CHANNEL!.trim();
-  const target = channelId.toUpperCase() == "DM"
-    ? await client.users.fetch(userId)
-    : await client.channels.fetch(channelId);
+  const target =
+    channelId.toUpperCase() == "DM"
+      ? await client.users.fetch(userId)
+      : await client.channels.fetch(channelId);
   if (!target || !("send" in target)) {
     console.error(`Can't send birthday messages to channel ${channelId}`);
     return;

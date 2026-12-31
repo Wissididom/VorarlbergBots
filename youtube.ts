@@ -57,15 +57,17 @@ export function parseYoutubeFeed(xml: string): YoutubeFeed {
   if (!feed) throw new Error("not a YouTube feed");
   return {
     channelName: feed.title ?? "",
-    videos: (feed.entry ?? []).map((entry) => {
-      const id = entry["yt:videoId"] ?? "";
-      return {
-        id,
-        title: entry.title ?? "",
-        url: `https://www.youtube.com/watch?v=${id}`,
-        published: Date.parse(entry.published ?? ""),
-      };
-    }).filter((video) => video.id),
+    videos: (feed.entry ?? [])
+      .map((entry) => {
+        const id = entry["yt:videoId"] ?? "";
+        return {
+          id,
+          title: entry.title ?? "",
+          url: `https://www.youtube.com/watch?v=${id}`,
+          published: Date.parse(entry.published ?? ""),
+        };
+      })
+      .filter((video) => video.id),
   };
 }
 
@@ -94,8 +96,8 @@ export function newVideos(
   now = Date.now(),
 ): YoutubeVideo[] {
   return videos
-    .filter((video) =>
-      !seenIds.has(video.id) && now - video.published <= MAX_AGE_MS
+    .filter(
+      (video) => !seenIds.has(video.id) && now - video.published <= MAX_AGE_MS,
     )
     .sort((a, b) => a.published - b.published);
 }

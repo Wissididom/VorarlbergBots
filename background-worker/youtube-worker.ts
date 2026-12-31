@@ -49,7 +49,10 @@ export async function checkYoutubeChannel(
   const seenIds = db.getSeenYoutubeVideos(youtubeChannelId);
   if (!seenIds) {
     // First check of this channel: don't announce its existing videos.
-    db.addSeenYoutubeVideos(youtubeChannelId, feed.videos.map((v) => v.id));
+    db.addSeenYoutubeVideos(
+      youtubeChannelId,
+      feed.videos.map((v) => v.id),
+    );
     return;
   }
   for (const video of newVideos(feed.videos, seenIds)) {

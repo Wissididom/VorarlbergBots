@@ -1,4 +1,8 @@
-import { EmbedBuilder, type Interaction, SlashCommandBuilder } from "discord.js";
+import {
+  EmbedBuilder,
+  type Interaction,
+  SlashCommandBuilder,
+} from "discord.js";
 import { formatBirthday } from "../birthday.ts";
 import Database from "../database/sqlite.ts";
 
@@ -14,7 +18,7 @@ const exportObj = {
         option
           .setName("user")
           .setDescription("Der User dessen Geburtstag du sehen möchtest")
-          .setRequired(false)
+          .setRequired(false),
       ),
   runInteraction: async (interaction: Interaction, db: Database) => {
     if (interaction.guild?.available && interaction.isChatInputCommand()) {
@@ -28,9 +32,9 @@ const exportObj = {
         await interaction.editReply({
           embeds: [
             new EmbedBuilder().setDescription(
-              `<@${user.id}>'s Geburtstag ist am \`${
-                formatBirthday(birthday)
-              }\`!`,
+              `<@${user.id}>'s Geburtstag ist am \`${formatBirthday(
+                birthday,
+              )}\`!`,
             ),
           ],
           allowedMentions: { parse: [] }, // Prevent pings of other people

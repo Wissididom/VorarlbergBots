@@ -40,8 +40,7 @@ export default async function handleChannelUpdate(
   if (oldChannel instanceof DMChannel || newChannel instanceof DMChannel) {
     return;
   }
-  const description =
-    `**Kanal <#${newChannel.id}> (${newChannel.name}) bearbeitet**`;
+  const description = `**Kanal <#${newChannel.id}> (${newChannel.name}) bearbeitet**`;
   const embed = new EmbedBuilder()
     .setTitle("Kanal bearbeitet")
     .setDescription(description)
@@ -96,9 +95,9 @@ export default async function handleChannelUpdate(
   if (oldChannel.type != newChannel.type) {
     embed.addFields({
       name: "Typ",
-      value: `${getChannelTypeAsString(oldChannel.type)} -> ${
-        getChannelTypeAsString(newChannel.type)
-      }`,
+      value: `${getChannelTypeAsString(oldChannel.type)} -> ${getChannelTypeAsString(
+        newChannel.type,
+      )}`,
       inline: false,
     });
   }
@@ -112,7 +111,7 @@ export default async function handleChannelUpdate(
     let printType: string;
     if (
       oldChannel.permissionOverwrites.cache.size <
-        newChannel.permissionOverwrites.cache.size
+      newChannel.permissionOverwrites.cache.size
     ) {
       // Added channel overwrite
       auditLogEntry = await fetchChannelOverwrite(
@@ -122,7 +121,7 @@ export default async function handleChannelUpdate(
       printType = "erstellt";
     } else if (
       oldChannel.permissionOverwrites.cache.size >
-        newChannel.permissionOverwrites.cache.size
+      newChannel.permissionOverwrites.cache.size
     ) {
       // Removed channel overwrite
       auditLogEntry = await fetchChannelOverwrite(
@@ -144,11 +143,11 @@ export default async function handleChannelUpdate(
       }> (${
         auditLogEntry.role
           ? auditLogEntry.role.name
-          : (auditLogEntry.user instanceof GuildMember
+          : auditLogEntry.user instanceof GuildMember
             ? auditLogEntry.user.user.username
             : auditLogEntry.user instanceof User
-            ? auditLogEntry.user.username
-            : "N/A")
+              ? auditLogEntry.user.username
+              : "N/A"
       })\n`;
       if (printType == "bearbeitet") {
         const allPermissions = new Set(Object.keys(PermissionsBitField.Flags));
@@ -179,13 +178,13 @@ export default async function handleChannelUpdate(
               const srcState = permissionFields.oldAllowed.has(perm)
                 ? true
                 : permissionFields.oldDenied.has(perm)
-                ? false
-                : null;
+                  ? false
+                  : null;
               const dstState = permissionFields.newAllowed.has(perm)
                 ? true
                 : permissionFields.newDenied.has(perm)
-                ? false
-                : null;
+                  ? false
+                  : null;
               if (srcState === dstState) continue;
               changes.push({
                 name: perm,
@@ -248,30 +247,33 @@ export default async function handleChannelUpdate(
           }
         }
         for (const change of changes) {
-          overwriteList += `**${change.name}**: \`${
-            convertBoolToStrEmoji(change.src)
-          } -> ${convertBoolToStrEmoji(change.dst)}\`\n`;
+          overwriteList += `**${change.name}**: \`${convertBoolToStrEmoji(
+            change.src,
+          )} -> ${convertBoolToStrEmoji(change.dst)}\`\n`;
         }
       }
       embed.addFields({
         name: `Berechtigungsüberschreibungen ${printType}`,
-        value: overwriteList.length > 1024
-          ? overwriteList.substring(0, 1024)
-          : overwriteList,
+        value:
+          overwriteList.length > 1024
+            ? overwriteList.substring(0, 1024)
+            : overwriteList,
         inline: false,
       });
     }
   }
-  const updater = (await fetchAuditLogEntry(
-    newChannel.guild,
-    AuditLogEvent.ChannelUpdate,
-    newChannel.id,
-  ))?.executor ?? null;
+  const updater =
+    (
+      await fetchAuditLogEntry(
+        newChannel.guild,
+        AuditLogEvent.ChannelUpdate,
+        newChannel.id,
+      )
+    )?.executor ?? null;
   if (updater) {
     embed.addFields({
       name: "Moderator",
-      value:
-        `<@${updater.id}> (\`${updater.displayName}\` - \`${updater.username}\`)`,
+      value: `<@${updater.id}> (\`${updater.displayName}\` - \`${updater.username}\`)`,
       inline: false,
     });
     embed.setFooter({

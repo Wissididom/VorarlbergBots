@@ -41,7 +41,7 @@ export async function handleLevelling(db: Database, message: Message) {
   // Save before sending the message, so that no XP are lost if that fails
   db.updateLevelling(
     message.author.id,
-    message.createdTimestamp, /*milliseconds*/
+    message.createdTimestamp /*milliseconds*/,
     xp,
     currentLvl,
     getXpForLevel(currentLvl + 1),
@@ -55,8 +55,7 @@ export async function handleLevelling(db: Database, message: Message) {
     )
       .replace("{level}", `${currentLvl}`)
       .replace("{xp}", `${xp}`);
-    const levelupChannel = process.env.LEVELUP_CHANNEL?.trim()
-      .toUpperCase();
+    const levelupChannel = process.env.LEVELUP_CHANNEL?.trim().toUpperCase();
     switch (levelupChannel) {
       case "DM": {
         await message.author.send({

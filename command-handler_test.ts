@@ -95,12 +95,10 @@ test("handleCommand: requires all permissions", async () => {
 });
 
 test("handleCommand: answers unknown and disabled commands", async () => {
-  for (
-    const command of [
-      fakeCommand({ name: "other" }),
-      fakeCommand({ missingConfig: () => ["X"] }),
-    ]
-  ) {
+  for (const command of [
+    fakeCommand({ name: "other" }),
+    fakeCommand({ missingConfig: () => ["X"] }),
+  ]) {
     const [call] = await run(command);
     assert.equal(call.ephemeral, true);
     assert.match(call.content, /nicht verfügbar/);
@@ -112,9 +110,11 @@ test("handleCommand: reports errors", async () => {
     runInteraction: () => Promise.reject(new Error("secret details")),
   });
   const methods = [];
-  for (
-    const state of [{}, { deferred: true }, { deferred: true, replied: true }]
-  ) {
+  for (const state of [
+    {},
+    { deferred: true },
+    { deferred: true, replied: true },
+  ]) {
     const [call] = await run(command, state);
     assert.match(call.content, /Fehler aufgetreten/);
     assert.doesNotMatch(call.content, /secret/);

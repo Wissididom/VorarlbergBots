@@ -90,7 +90,10 @@ test("getUpcomingBirthdays: groups same day and sorts by date", () => {
       g.date.toISODate(),
       g.birthdays.map((x) => x.birthday.userId),
     ]),
-    [["2026-12-20", ["b"]], ["2027-01-05", ["a", "c"]]],
+    [
+      ["2026-12-20", ["b"]],
+      ["2027-01-05", ["a", "c"]],
+    ],
   );
 });
 

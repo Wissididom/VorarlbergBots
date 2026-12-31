@@ -39,16 +39,16 @@ function forward(snapshot?: Overrides): Overrides {
     messageSnapshots: new Collection(
       snapshot
         ? [
-          [
-            "1",
-            {
-              content: "",
-              attachments: attachments(0),
-              stickers: stickers(),
-              ...snapshot,
-            },
-          ],
-        ]
+            [
+              "1",
+              {
+                content: "",
+                attachments: attachments(0),
+                stickers: stickers(),
+                ...snapshot,
+              },
+            ],
+          ]
         : [],
     ),
   };
@@ -182,20 +182,18 @@ describe("handleHoneypot", () => {
     assert.equal(tooLong[0].files?.length, 1);
   });
 
-  for (
-    const [type, file, message] of [
-      [
-        "messages",
-        "full-message.txt",
-        { content: LONG_TEXT, attachments: attachments(10) },
-      ],
-      [
-        "forwards",
-        "full-forward.txt",
-        forward({ content: LONG_TEXT, attachments: attachments(10) }),
-      ],
-    ] as [string, string, Overrides][]
-  ) {
+  for (const [type, file, message] of [
+    [
+      "messages",
+      "full-message.txt",
+      { content: LONG_TEXT, attachments: attachments(10) },
+    ],
+    [
+      "forwards",
+      "full-forward.txt",
+      forward({ content: LONG_TEXT, attachments: attachments(10) }),
+    ],
+  ] as [string, string, Overrides][]) {
     it(`attaches the full text of long ${type}`, async () => {
       const { sent } = await trigger(message);
       assert.equal(sent.length, 2);
@@ -217,20 +215,18 @@ describe("handleHoneypot", () => {
     assert.ok(errors.some((error) => error.includes("upload failed")));
   });
 
-  for (
-    const [expected, message] of [
-      ["Message: <No Content>", {}],
-      ["Message: <Sticker: A, B>", { stickers: stickers("A", "B") }],
-      ["Message: <Poll: Nitro?>", { poll: { question: { text: "Nitro?" } } }],
-      ["Message: <Forwarded Message>", forward()],
-      ["Forwarded Message: <No Content>", forward({})],
-      [
-        "Forwarded Message: <Sticker: Wave>",
-        forward({ stickers: stickers("Wave") }),
-      ],
-      ["Forwarded Message:\n```\nscam\n```", forward({ content: "scam" })],
-    ] as [string, Overrides][]
-  ) {
+  for (const [expected, message] of [
+    ["Message: <No Content>", {}],
+    ["Message: <Sticker: A, B>", { stickers: stickers("A", "B") }],
+    ["Message: <Poll: Nitro?>", { poll: { question: { text: "Nitro?" } } }],
+    ["Message: <Forwarded Message>", forward()],
+    ["Forwarded Message: <No Content>", forward({})],
+    [
+      "Forwarded Message: <Sticker: Wave>",
+      forward({ stickers: stickers("Wave") }),
+    ],
+    ["Forwarded Message:\n```\nscam\n```", forward({ content: "scam" })],
+  ] as [string, Overrides][]) {
     it(`logs ${JSON.stringify(expected)}`, async () => {
       const { sent } = await trigger(message);
       assert.equal(sent[0].content, HEADER + expected);

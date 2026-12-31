@@ -67,8 +67,7 @@ export default async function handleUserUpdate(
   if (oldUser.avatar != newUser.avatar) {
     embed.addFields({
       name: "Avatar",
-      value:
-        `[vorher](<${oldUser.displayAvatarURL()}>) -> [nachher](<${newUser.displayAvatarURL()}>)`,
+      value: `[vorher](<${oldUser.displayAvatarURL()}>) -> [nachher](<${newUser.displayAvatarURL()}>)`,
       inline: true,
     });
     fields++;

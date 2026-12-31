@@ -86,10 +86,11 @@ export class LiveTracker {
     live: TwitchStream[],
     now = Date.now(),
   ): { wentLive: TwitchStream[]; wentOffline: TwitchStream[] } {
-    const wentLive = live.filter((stream) =>
-      this.lastAnnounced.get(stream.user_id) != stream.id &&
-      (this.initialized ||
-        now - Date.parse(stream.started_at) <= this.startupGraceMs)
+    const wentLive = live.filter(
+      (stream) =>
+        this.lastAnnounced.get(stream.user_id) != stream.id &&
+        (this.initialized ||
+          now - Date.parse(stream.started_at) <= this.startupGraceMs),
     );
     const liveUsers = new Set(live.map((stream) => stream.user_id));
     const wentOffline: TwitchStream[] = [];

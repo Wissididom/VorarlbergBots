@@ -18,7 +18,7 @@ function format(
       attachments: new Map(),
       ...message,
     } as unknown as Message,
-    stored && { ...stored, authorId: "7" } as StoredMessage,
+    stored && ({ ...stored, authorId: "7" } as StoredMessage),
     "Europe/Berlin",
   ).split("\n");
 }

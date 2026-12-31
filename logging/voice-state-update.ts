@@ -24,7 +24,8 @@ export default async function handleVoiceStateUpdate(
       ],
       memberRoleIds: roleIdsOf(newState.member),
     })
-  ) return;
+  )
+    return;
   const embed = new EmbedBuilder().setTimestamp();
   if (newState.member) embed.setThumbnail("attachment://avatar.gif");
   if (oldState.channel == null && newState.channel != null) {

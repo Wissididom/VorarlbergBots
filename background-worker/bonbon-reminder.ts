@@ -20,7 +20,7 @@ async function sendChatMessage(
   const res = await fetch("https://api.twitch.tv/helix/chat/messages", {
     method: "POST",
     headers: {
-      "Authorization": `Bearer ${accessToken}`,
+      Authorization: `Bearer ${accessToken}`,
       "Client-ID": clientId,
       "Content-Type": "application/json",
     },
@@ -59,7 +59,7 @@ async function sendChatAnnouncement(
     {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${accessToken}`,
+        Authorization: `Bearer ${accessToken}`,
         "Client-ID": clientId,
         "Content-Type": "application/json",
       },

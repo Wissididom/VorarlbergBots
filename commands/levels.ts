@@ -19,9 +19,9 @@ async function getLevellingLevelsResponseObject(
     const xp = databaseTable[i].xp;
     const level = getLevel(xp);
     response.push(
-      `Rang ${i + 1}; <@${databaseTable[i].userId}>; Level ${level} (${xp} / ${
-        getXpForLevel(level + 1)
-      } XP)`,
+      `Rang ${i + 1}; <@${databaseTable[i].userId}>; Level ${level} (${xp} / ${getXpForLevel(
+        level + 1,
+      )} XP)`,
     );
   }
   if (response.length > 0) {
@@ -81,13 +81,13 @@ const exportObj = {
         option
           .setName("public")
           .setDescription("Ob die Antwort des Bots öffentlich sein soll")
-          .setRequired(false)
+          .setRequired(false),
       )
       .addIntegerOption((option) =>
         option
           .setName("page")
           .setDescription("Seite die angezeigt werden soll")
-          .setRequired(false)
+          .setRequired(false),
       ),
   runInteraction: async (interaction: Interaction, db: Database) => {
     if (interaction.guild?.available && interaction.isChatInputCommand()) {

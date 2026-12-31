@@ -23,14 +23,14 @@ const config: LogConfig = {
 test("matchesIgnoreLists: global and event lists both apply", () => {
   const ignored = (event: string, id: string) =>
     matchesIgnoreLists(config, event, { channelIds: [id] });
-  assert.deepEqual([ignored("a", "channel"), ignored("a", "own")], [
-    true,
-    true,
-  ]);
-  assert.deepEqual([ignored("b", "channel"), ignored("b", "own")], [
-    true,
-    false,
-  ]);
+  assert.deepEqual(
+    [ignored("a", "channel"), ignored("a", "own")],
+    [true, true],
+  );
+  assert.deepEqual(
+    [ignored("b", "channel"), ignored("b", "own")],
+    [true, false],
+  );
   assert.equal(ignored("a", "other"), false);
 });
 

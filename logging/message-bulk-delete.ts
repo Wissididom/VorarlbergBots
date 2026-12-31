@@ -27,7 +27,8 @@ export default async function handleMessageBulkDelete(
     await isIgnored(Events.MessageBulkDelete, {
       channelIds: channelIdsOf(channel),
     })
-  ) return;
+  )
+    return;
   const sorted = [];
   for (const message of messages.values()) {
     const ignored = await isIgnored(Events.MessageBulkDelete, {
@@ -43,12 +44,14 @@ export default async function handleMessageBulkDelete(
       ? getDatabase().getStoredMessage(message.id)
       : undefined,
   }));
-  const unknown = entries.filter(({ message, stored }) =>
-    message.partial && !stored
+  const unknown = entries.filter(
+    ({ message, stored }) => message.partial && !stored,
   );
-  const text = entries.map(({ message, stored }) =>
-    formatDeletedMessage(message, stored, getTimezone())
-  ).join("\n\n");
+  const text = entries
+    .map(({ message, stored }) =>
+      formatDeletedMessage(message, stored, getTimezone()),
+    )
+    .join("\n\n");
   await logChannel.send({
     embeds: [
       new EmbedBuilder()

@@ -92,8 +92,10 @@ export async function isLogged(
   ids: EventIds,
 ): Promise<boolean> {
   const { events } = await loadLogConfig();
-  return events.some((e) => e.name == eventName) &&
-    !(await isIgnored(eventName, ids));
+  return (
+    events.some((e) => e.name == eventName) &&
+    !(await isIgnored(eventName, ids))
+  );
 }
 
 export function getChannelTypeAsString(type: ChannelType) {

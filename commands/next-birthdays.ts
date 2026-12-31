@@ -1,4 +1,8 @@
-import { EmbedBuilder, type Interaction, SlashCommandBuilder } from "discord.js";
+import {
+  EmbedBuilder,
+  type Interaction,
+  SlashCommandBuilder,
+} from "discord.js";
 import { DateTime } from "luxon";
 import Database from "../database/sqlite.ts";
 import { getTimezone } from "../utils.ts";
@@ -41,7 +45,7 @@ const exportObj = {
                   .map(({ birthday, age }) =>
                     age == null
                       ? `<@${birthday.userId}>`
-                      : `<@${birthday.userId}> (${age})`
+                      : `<@${birthday.userId}> (${age})`,
                   )
                   .join("\n"),
                 inline: false,
