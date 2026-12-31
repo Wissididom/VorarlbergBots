@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { test } from "node:test";
 import type { TwitchStream } from "./twitch.ts";
 import {
   formatDuration,
@@ -27,7 +28,7 @@ const live = (tracker: LiveTracker, streams: TwitchStream[]) =>
 const offline = (tracker: LiveTracker, streams: TwitchStream[]) =>
   ids(tracker.update(streams, NOW).wentOffline);
 
-Deno.test("formatNotification replaces all placeholders", () => {
+test("formatNotification replaces all placeholders", () => {
   assert.equal(
     formatNotification(
       "<@&1> {name} ist live: {title} ({game}) {url} – {name}",
@@ -37,7 +38,7 @@ Deno.test("formatNotification replaces all placeholders", () => {
   );
 });
 
-Deno.test("LiveTracker: first poll only announces streams that just started", () => {
+test("LiveTracker: first poll only announces streams that just started", () => {
   const tracker = new LiveTracker();
   assert.deepEqual(
     live(tracker, [stream("old", "1", 60), stream("new", "2", 2)]),
@@ -45,14 +46,14 @@ Deno.test("LiveTracker: first poll only announces streams that just started", ()
   );
 });
 
-Deno.test("LiveTracker: announces each stream once", () => {
+test("LiveTracker: announces each stream once", () => {
   const tracker = new LiveTracker();
   tracker.update([], NOW);
   assert.deepEqual(live(tracker, [stream("a", "1", 0)]), ["a"]);
   assert.deepEqual(live(tracker, [stream("a", "1", 0)]), []);
 });
 
-Deno.test("LiveTracker: a stream missing from one poll isn't announced again", () => {
+test("LiveTracker: a stream missing from one poll isn't announced again", () => {
   const tracker = new LiveTracker();
   tracker.update([], NOW);
   tracker.update([stream("a", "1", 0)], NOW);
@@ -60,7 +61,7 @@ Deno.test("LiveTracker: a stream missing from one poll isn't announced again", (
   assert.deepEqual(live(tracker, [stream("a", "1", 0)]), []);
 });
 
-Deno.test("LiveTracker: a new stream of the same channel is announced", () => {
+test("LiveTracker: a new stream of the same channel is announced", () => {
   const tracker = new LiveTracker();
   tracker.update([], NOW);
   tracker.update([stream("a", "1", 0)], NOW);
@@ -68,13 +69,13 @@ Deno.test("LiveTracker: a new stream of the same channel is announced", () => {
   assert.deepEqual(live(tracker, [stream("b", "1", 0)]), ["b"]);
 });
 
-Deno.test("LiveTracker: streams going live after the first poll are announced regardless of start time", () => {
+test("LiveTracker: streams going live after the first poll are announced regardless of start time", () => {
   const tracker = new LiveTracker();
   tracker.update([], NOW);
   assert.deepEqual(live(tracker, [stream("a", "1", 30)]), ["a"]);
 });
 
-Deno.test("formatNotification: {duration}", () => {
+test("formatNotification: {duration}", () => {
   assert.equal(
     formatNotification(
       "{name} war {duration} live",
@@ -85,13 +86,13 @@ Deno.test("formatNotification: {duration}", () => {
   );
 });
 
-Deno.test("formatDuration", () => {
+test("formatDuration", () => {
   assert.equal(formatDuration(0), "0 Min.");
   assert.equal(formatDuration(59 * 60_000), "59 Min.");
   assert.equal(formatDuration(60 * 60_000), "1 Std. 0 Min.");
 });
 
-Deno.test("LiveTracker: offline only after two polls without the stream", () => {
+test("LiveTracker: offline only after two polls without the stream", () => {
   const tracker = new LiveTracker();
   tracker.update([stream("a", "1", 0)], NOW);
   assert.deepEqual(offline(tracker, []), []);
@@ -99,7 +100,7 @@ Deno.test("LiveTracker: offline only after two polls without the stream", () => 
   assert.deepEqual(offline(tracker, []), []);
 });
 
-Deno.test("LiveTracker: a stream missing from one poll isn't announced as offline", () => {
+test("LiveTracker: a stream missing from one poll isn't announced as offline", () => {
   const tracker = new LiveTracker();
   tracker.update([stream("a", "1", 0)], NOW);
   tracker.update([], NOW);
@@ -108,14 +109,14 @@ Deno.test("LiveTracker: a stream missing from one poll isn't announced as offlin
   assert.deepEqual(offline(tracker, []), ["a"]);
 });
 
-Deno.test("LiveTracker: streams already live at startup are announced as offline later", () => {
+test("LiveTracker: streams already live at startup are announced as offline later", () => {
   const tracker = new LiveTracker();
   assert.deepEqual(live(tracker, [stream("old", "1", 60)]), []);
   tracker.update([], NOW);
   assert.deepEqual(offline(tracker, []), ["old"]);
 });
 
-Deno.test("LiveTracker: offline reports the latest stream data", () => {
+test("LiveTracker: offline reports the latest stream data", () => {
   const tracker = new LiveTracker();
   tracker.update([stream("a", "1", 0)], NOW);
   tracker.update([{ ...stream("a", "1", 0), title: "Neuer Titel" }], NOW);

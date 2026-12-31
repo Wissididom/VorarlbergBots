@@ -1,13 +1,13 @@
 import { Client, EmbedBuilder } from "discord.js";
 import Database from "../database/sqlite.ts";
 import { missingEnv, missingFiles } from "../features.ts";
-import { getCachedAppToken, getLiveStreams, TwitchStream } from "../twitch.ts";
+import { getCachedAppToken, getLiveStreams, type TwitchStream } from "../twitch.ts";
 import {
   formatNotification,
   LiveTracker,
   loadTwitchNotifiers,
   streamUrl,
-  TwitchNotifier,
+  type TwitchNotifier,
 } from "../twitch-notifications.ts";
 
 const tracker = new LiveTracker();
@@ -55,8 +55,8 @@ const exportObj = {
     ...missingFiles("twitch-notifications.json"),
   ],
   run: async (client: Client, _db: Database) => {
-    const clientId = Deno.env.get("TWITCH_CLIENT_ID");
-    const clientSecret = Deno.env.get("TWITCH_CLIENT_SECRET");
+    const clientId = process.env.TWITCH_CLIENT_ID;
+    const clientSecret = process.env.TWITCH_CLIENT_SECRET;
     if (!clientId || !clientSecret) return;
     const notifiers = await loadTwitchNotifiers();
     if (notifiers.length == 0) return;

@@ -1,7 +1,7 @@
 import {
   REST,
-  RESTGetAPICurrentUserResult,
-  RESTPutAPIApplicationCommandsResult,
+  type RESTGetAPICurrentUserResult,
+  type RESTPutAPIApplicationCommandsResult,
   Routes,
 } from "discord.js";
 import { getRegisterArray } from "./commands.ts";

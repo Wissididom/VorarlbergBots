@@ -1,9 +1,10 @@
+import { lstat } from "node:fs/promises";
 import {
   AuditLogEvent,
   Guild,
   GuildMember,
   GuildMemberManager,
-  UserResolvable,
+  type UserResolvable,
 } from "discord.js";
 
 /**
@@ -11,15 +12,20 @@ import {
  * BIRTHDAY_TIMEZONE is the old name and is still accepted.
  */
 export function getTimezone(): string | undefined {
-  return Deno.env.get("TIMEZONE") ?? Deno.env.get("BIRTHDAY_TIMEZONE");
+  return process.env.TIMEZONE ?? process.env.BIRTHDAY_TIMEZONE;
+}
+
+/** Whether a file system error means that the file doesn't exist. */
+export function isNotFound(err: unknown): boolean {
+  return (err as NodeJS.ErrnoException | undefined)?.code == "ENOENT";
 }
 
 export async function fileExists(path: string): Promise<boolean> {
   try {
-    await Deno.lstat(path);
+    await lstat(path);
     return true;
   } catch (err) {
-    if (!(err instanceof Deno.errors.NotFound)) {
+    if (!isNotFound(err)) {
       throw err;
     }
     return false;

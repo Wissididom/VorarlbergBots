@@ -4,7 +4,7 @@ import {
   EmbedBuilder,
   Events,
   GuildMember,
-  PartialGuildMember,
+  type PartialGuildMember,
 } from "discord.js";
 import { getChannelByEventName, isIgnored } from "../logging.ts";
 import { roleIdsOf, timeoutChange } from "../log-rules.ts";

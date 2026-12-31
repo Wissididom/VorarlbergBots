@@ -1,4 +1,5 @@
-import { getTimezone } from "./utils.ts";
+import { statSync } from "node:fs";
+import { getTimezone, isNotFound } from "./utils.ts";
 
 // Every instance runs the same code. A feature is only active if everything
 // it needs is configured: its commands are registered and its background
@@ -16,16 +17,16 @@ export function isEnabled(feature: Configurable): boolean {
 
 /** The given environment variables that are unset or empty. */
 export function missingEnv(...names: string[]): string[] {
-  return names.filter((name) => !Deno.env.get(name)?.trim());
+  return names.filter((name) => !process.env[name]?.trim());
 }
 
 /** The given files that don't exist in the working directory. */
 export function missingFiles(...paths: string[]): string[] {
   return paths.filter((path) => {
     try {
-      return !Deno.statSync(path).isFile;
+      return !statSync(path).isFile();
     } catch (err) {
-      if (err instanceof Deno.errors.NotFound) return true;
+      if (isNotFound(err)) return true;
       throw err;
     }
   });
@@ -36,7 +37,7 @@ export function missingTimezone(): string[] {
 }
 
 export function isLevellingEnabled(): boolean {
-  return Deno.env.get("USE_LEVELLING")?.trim().toLowerCase() == "true";
+  return process.env.USE_LEVELLING?.trim().toLowerCase() == "true";
 }
 
 /**

@@ -1,6 +1,6 @@
 import {
   EmbedBuilder,
-  Interaction,
+  type Interaction,
   PermissionsBitField,
   SlashCommandBuilder,
 } from "discord.js";

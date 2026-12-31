@@ -1,6 +1,6 @@
 import {
   ChatInputCommandInteraction,
-  Interaction,
+  type Interaction,
   MessageFlags,
   PermissionsBitField,
   SlashCommandBuilder,
@@ -15,7 +15,7 @@ async function getImportMee6ResponseObject(
   interaction: ChatInputCommandInteraction,
 ) {
   const resultArray = [];
-  for (let i = 0; true; i++) {
+  for (let i = 0; ; i++) {
     const mee6response = await fetch(
       `https://mee6.xyz/api/plugins/levels/leaderboard/${serverId}?page=${i}`,
     );

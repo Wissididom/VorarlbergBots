@@ -49,13 +49,13 @@ export async function handleLevelling(db: Database, message: Message) {
   // Don't compare with the stored level, it may be too high in old entries
   if (currentLvl > getLevel(previousXp)) {
     // Level-Up
-    const levelupMessage = Deno.env.get("LEVELUP_MESSAGE")?.replace(
+    const levelupMessage = process.env.LEVELUP_MESSAGE?.replace(
       "{player}",
       `<@${message.author.id}>`,
     )
       .replace("{level}", `${currentLvl}`)
       .replace("{xp}", `${xp}`);
-    const levelupChannel = Deno.env.get("LEVELUP_CHANNEL")?.trim()
+    const levelupChannel = process.env.LEVELUP_CHANNEL?.trim()
       .toUpperCase();
     switch (levelupChannel) {
       case "DM": {

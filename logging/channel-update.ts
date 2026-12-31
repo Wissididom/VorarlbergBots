@@ -1,5 +1,5 @@
 import {
-  AuditLogChange,
+  type AuditLogChange,
   AuditLogEvent,
   BaseGuildTextChannel,
   Collection,
@@ -285,7 +285,6 @@ export default async function handleChannelUpdate(
 
 function convertChangesToAssociativeArray(changes: AuditLogChange[]) {
   if (!changes) return null;
-  // deno-lint-ignore no-explicit-any
   const result: { [key: string]: { old: any; new: any } } = {};
   for (const change of changes) {
     result[change.key] = {

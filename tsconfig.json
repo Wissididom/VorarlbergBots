@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    // Node runs the .ts files directly and only strips the types, so
+    // TypeScript is just used for type checking.
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "module": "nodenext",
+    "target": "esnext",
+    "types": ["node"],
+    "strict": true,
+    "skipLibCheck": true
+  },
+  "include": ["**/*.ts"]
+}

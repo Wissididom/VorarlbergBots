@@ -1,9 +1,9 @@
 import {
-  APIRoleTags,
+  type APIRoleTags,
   EmbedBuilder,
-  Interaction,
+  type Interaction,
   MessageFlags,
-  RoleTagData,
+  type RoleTagData,
   SlashCommandBuilder,
 } from "discord.js";
 import Database from "../database/sqlite.ts";

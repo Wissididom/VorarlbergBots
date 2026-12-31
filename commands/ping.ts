@@ -1,6 +1,6 @@
 import {
   EmbedBuilder,
-  Interaction,
+  type Interaction,
   MessageFlags,
   SlashCommandBuilder,
 } from "discord.js";
@@ -48,14 +48,14 @@ const exportObj = {
                 { name: "Bot-Name", value: interaction.client.user.username },
                 {
                   name: "Bot-Owner-ID",
-                  value: Deno.env.get("BOT_OWNER_USER_ID") ?? "N/A",
+                  value: process.env.BOT_OWNER_USER_ID ?? "N/A",
                 },
                 {
                   name: "Bot-Owner-Name",
-                  value: Deno.env.has("BOT_OWNER_USER_ID")
+                  value: process.env.BOT_OWNER_USER_ID
                     ? (
                       await interaction.client.users.fetch(
-                        Deno.env.get("BOT_OWNER_USER_ID")!, // When .has returns true, .get has to return a non-nullable value
+                        process.env.BOT_OWNER_USER_ID,
                       )
                     )?.username
                     : "N/A",
@@ -69,7 +69,7 @@ const exportObj = {
                 {
                   name: "Läuft mit",
                   value:
-                    `Deno ${Deno.version.deno} (TypeScript ${Deno.version.typescript}; V8: ${Deno.version.v8})`,
+                    `Node.js ${process.versions.node} (V8: ${process.versions.v8})`,
                 },
                 {
                   name: "Laufzeit",

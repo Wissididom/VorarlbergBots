@@ -1,4 +1,5 @@
 import { ChannelType, Client, TextChannel } from "discord.js";
+import { registerHooks } from "node:module";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { EXIT_CONFIG } from "./features.ts";
@@ -31,9 +32,8 @@ export { default as handleVoiceStateUpdate } from "./logging/voice-state-update.
 
 let logConfig: Promise<LogConfig> | undefined;
 
-// Loaded from the working directory rather than relative to this module, so
-// it also works in binaries built with `deno compile`: there a relative
-// import would look inside the binary, where log-config.ts doesn't exist.
+// Loaded from the working directory rather than relative to this module,
+// because every instance has its own.
 export function loadLogConfig(): Promise<LogConfig> {
   logConfig ??= (async () => {
     const path = resolve("log-config.ts");
@@ -41,9 +41,18 @@ export function loadLogConfig(): Promise<LogConfig> {
       console.error(
         "log-config.ts doesn't exist! Please copy log-config.example.ts to log-config.ts and adjust it's values!",
       );
-      Deno.exit(EXIT_CONFIG);
+      process.exit(EXIT_CONFIG);
     }
-    return (await import(pathToFileURL(path).href)).default;
+    const { href } = pathToFileURL(path);
+    // The directory of an instance has no node_modules, so look up packages
+    // imported by log-config.ts (discord.js) from here instead.
+    registerHooks({
+      resolve: (specifier, context, nextResolve) =>
+        context.parentURL == href && !/^(\.|\/|\w+:)/.test(specifier)
+          ? nextResolve(specifier, { ...context, parentURL: import.meta.url })
+          : nextResolve(specifier, context),
+    });
+    return (await import(href)).default;
   })();
   return logConfig;
 }

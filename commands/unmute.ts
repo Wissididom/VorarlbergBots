@@ -1,5 +1,5 @@
 import {
-  Interaction,
+  type Interaction,
   MessageFlags,
   PermissionsBitField,
   SlashCommandBuilder,

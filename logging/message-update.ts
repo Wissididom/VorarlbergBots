@@ -3,8 +3,8 @@ import {
   EmbedBuilder,
   Events,
   Message,
-  OmitPartialGroupDMChannel,
-  PartialMessage,
+  type OmitPartialGroupDMChannel,
+  type PartialMessage,
 } from "discord.js";
 import { getChannelByEventName, isIgnored } from "../logging.ts";
 import { channelIdsOf, roleIdsOf, truncate } from "../log-rules.ts";

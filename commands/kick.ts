@@ -1,7 +1,7 @@
 import {
   EmbedBuilder,
   GuildMember,
-  Interaction,
+  type Interaction,
   MessageFlags,
   PermissionsBitField,
   SlashCommandBuilder,

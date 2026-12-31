@@ -5,7 +5,7 @@ import { fetchMember } from "./utils.ts";
 // original is deleted, so that its author can't edit or delete it anymore.
 
 function idsFromEnv(name: string): string[] {
-  return (Deno.env.get(name) ?? "").split(",").map((id) => id.trim())
+  return (process.env[name] ?? "").split(",").map((id) => id.trim())
     .filter((id) => id);
 }
 

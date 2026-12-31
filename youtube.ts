@@ -1,4 +1,5 @@
-import { parse, type XmlElement } from "@std/xml";
+import { readFile } from "node:fs/promises";
+import { XMLParser } from "fast-xml-parser";
 
 export type YoutubeVideo = {
   id: string;
@@ -32,35 +33,37 @@ const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 export async function loadYoutubeNotifiers(
   path = "youtube-notifications.json",
 ): Promise<YoutubeNotifier[]> {
-  return JSON.parse(await Deno.readTextFile(path));
+  return JSON.parse(await readFile(path, "utf8"));
 }
 
 export function isChannelId(id: string): boolean {
   return /^UC[\w-]{22}$/.test(id);
 }
 
-function children(element: XmlElement, name: string): XmlElement[] {
-  return element.children.filter((child): child is XmlElement =>
-    child.type == "element" && child.name.raw == name
-  );
-}
+type ParsedFeed = {
+  title?: string;
+  entry?: { "yt:videoId"?: string; title?: string; published?: string }[];
+};
 
-function text(element: XmlElement, name: string): string {
-  return (children(element, name)[0]?.children ?? [])
-    .map((child) => "text" in child ? child.text : "").join("").trim();
-}
+const parser = new XMLParser({
+  htmlEntities: true, // Also decodes numeric ones like &#39;
+  isArray: (name) => name == "entry", // Even if there is only one
+  parseTagValue: false, // Titles like "007" are not numbers
+});
 
 export function parseYoutubeFeed(xml: string): YoutubeFeed {
-  const { root } = parse(xml);
+  // Throws if the XML is invalid because of the second argument.
+  const { feed } = parser.parse(xml, true) as { feed?: ParsedFeed };
+  if (!feed) throw new Error("not a YouTube feed");
   return {
-    channelName: text(root, "title"),
-    videos: children(root, "entry").map((entry) => {
-      const id = text(entry, "yt:videoId");
+    channelName: feed.title ?? "",
+    videos: (feed.entry ?? []).map((entry) => {
+      const id = entry["yt:videoId"] ?? "";
       return {
         id,
-        title: text(entry, "title"),
+        title: entry.title ?? "",
         url: `https://www.youtube.com/watch?v=${id}`,
-        published: Date.parse(text(entry, "published")),
+        published: Date.parse(entry.published ?? ""),
       };
     }).filter((video) => video.id),
   };

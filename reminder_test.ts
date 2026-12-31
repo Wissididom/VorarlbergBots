@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { test } from "node:test";
 import { DateTime } from "luxon";
 import { reminderTimeAt, reminderTimeIn } from "./reminder.ts";
 
@@ -7,7 +8,7 @@ const now = DateTime.fromISO("2026-12-16T18:00:00", { zone });
 const iso = (t: DateTime | string) =>
   typeof t == "string" ? t : t.toISO({ suppressMilliseconds: true });
 
-Deno.test("reminderTimeIn: adds the amount", () => {
+test("reminderTimeIn: adds the amount", () => {
   assert.equal(
     iso(reminderTimeIn(now, 90, "minutes")),
     "2026-12-16T19:30:00+01:00",
@@ -18,20 +19,20 @@ Deno.test("reminderTimeIn: adds the amount", () => {
   );
 });
 
-Deno.test("reminderTimeIn: rejects bad input", () => {
+test("reminderTimeIn: rejects bad input", () => {
   assert.equal(typeof reminderTimeIn(now, 1, "years"), "string");
   assert.equal(typeof reminderTimeIn(now, 0, "minutes"), "string");
   assert.equal(typeof reminderTimeIn(now, -5, "minutes"), "string");
 });
 
-Deno.test("reminderTimeAt: later today", () => {
+test("reminderTimeAt: later today", () => {
   assert.equal(
     iso(reminderTimeAt(now, { hours: 20, minutes: 15 })),
     "2026-12-16T20:15:00+01:00",
   );
 });
 
-Deno.test("reminderTimeAt: time already passed moves to tomorrow", () => {
+test("reminderTimeAt: time already passed moves to tomorrow", () => {
   assert.equal(
     iso(reminderTimeAt(now, { hours: 9, minutes: 0 })),
     "2026-12-17T09:00:00+01:00",
@@ -42,7 +43,7 @@ Deno.test("reminderTimeAt: time already passed moves to tomorrow", () => {
   );
 });
 
-Deno.test("reminderTimeAt: full date", () => {
+test("reminderTimeAt: full date", () => {
   assert.equal(
     iso(reminderTimeAt(now, {
       hours: 8,
@@ -56,14 +57,14 @@ Deno.test("reminderTimeAt: full date", () => {
   );
 });
 
-Deno.test("reminderTimeAt: partial date fills in from today", () => {
+test("reminderTimeAt: partial date fills in from today", () => {
   assert.equal(
     iso(reminderTimeAt(now, { hours: 12, minutes: 0, day: 24 })),
     "2026-12-24T12:00:00+01:00",
   );
 });
 
-Deno.test("reminderTimeAt: rejects invalid and past dates", () => {
+test("reminderTimeAt: rejects invalid and past dates", () => {
   assert.equal(
     reminderTimeAt(now, {
       hours: 12,

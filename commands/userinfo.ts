@@ -1,7 +1,7 @@
 import {
   EmbedBuilder,
   GuildMemberRoleManager,
-  Interaction,
+  type Interaction,
   MessageFlags,
   SlashCommandBuilder,
 } from "discord.js";
@@ -11,7 +11,7 @@ import Database from "../database/sqlite.ts";
 const listRoles = (roleManager: GuildMemberRoleManager) => {
   const roles = roleManager.cache;
   let roleList = "";
-  for (const role of [...roles.values()]) {
+  for (const role of roles.values()) {
     if (role.name == "@everyone") continue;
     roleList += `<@&${role.id}> `;
   }

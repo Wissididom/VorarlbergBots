@@ -1,4 +1,4 @@
-import { EmbedBuilder, Interaction, SlashCommandBuilder } from "discord.js";
+import { EmbedBuilder, type Interaction, SlashCommandBuilder } from "discord.js";
 import { formatBirthday } from "../birthday.ts";
 import Database from "../database/sqlite.ts";
 

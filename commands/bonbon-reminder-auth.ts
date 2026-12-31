@@ -1,4 +1,4 @@
-import { Interaction, MessageFlags, SlashCommandBuilder } from "discord.js";
+import { type Interaction, MessageFlags, SlashCommandBuilder } from "discord.js";
 import Database from "../database/sqlite.ts";
 import { missingEnv, missingFiles } from "../features.ts";
 
@@ -16,7 +16,7 @@ const exportObj = {
       .setDescription(exportObj.description),
   runInteraction: async (interaction: Interaction, _db: Database) => {
     if (interaction.guild?.available && interaction.isChatInputCommand()) {
-      const clientId = Deno.env.get("TWITCH_CLIENT_ID");
+      const clientId = process.env.TWITCH_CLIENT_ID;
       const streamerAuthUrl =
         `https://id.twitch.tv/oauth2/authorize?client_id=${clientId}&redirect_uri=http://localhost&response_type=code&scope=${
           encodeURIComponent("channel:bot")

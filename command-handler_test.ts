@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { test } from "node:test";
 import {
   type ChatInputCommandInteraction,
   MessageFlags,
@@ -62,7 +63,7 @@ async function run(
   return calls;
 }
 
-Deno.test("handleCommand: runs commands without answering itself", async () => {
+test("handleCommand: runs commands without answering itself", async () => {
   let runs = 0;
   const runInteraction = () => {
     runs++;
@@ -72,7 +73,7 @@ Deno.test("handleCommand: runs commands without answering itself", async () => {
   assert.equal(runs, 1);
 });
 
-Deno.test("handleCommand: requires all permissions", async () => {
+test("handleCommand: requires all permissions", async () => {
   let runs = 0;
   const command = fakeCommand({
     permissions: [BanMembers, KickMembers],
@@ -93,7 +94,7 @@ Deno.test("handleCommand: requires all permissions", async () => {
   assert.equal(runs, 2);
 });
 
-Deno.test("handleCommand: answers unknown and disabled commands", async () => {
+test("handleCommand: answers unknown and disabled commands", async () => {
   for (
     const command of [
       fakeCommand({ name: "other" }),
@@ -106,7 +107,7 @@ Deno.test("handleCommand: answers unknown and disabled commands", async () => {
   }
 });
 
-Deno.test("handleCommand: reports errors", async () => {
+test("handleCommand: reports errors", async () => {
   const command = fakeCommand({
     runInteraction: () => Promise.reject(new Error("secret details")),
   });
@@ -122,11 +123,11 @@ Deno.test("handleCommand: reports errors", async () => {
   assert.deepEqual(methods, ["reply", "editReply", "followUp"]);
 });
 
-Deno.test("handleCommand: doesn't throw if answering fails", async () => {
+test("handleCommand: doesn't throw if answering fails", async () => {
   await run(fakeCommand({ name: "other" }), {}, new Error("expired"));
 });
 
-Deno.test("toRegisterJSON: server only, hidden without permissions", () => {
+test("toRegisterJSON: server only, hidden without permissions", () => {
   const open = toRegisterJSON(fakeCommand());
   assert.deepEqual(open.contexts, [0]);
   assert.equal(open.default_member_permissions, null);

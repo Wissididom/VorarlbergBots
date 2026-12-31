@@ -1,0 +1,43 @@
+{
+  "name": "vorarlbergbots",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gemeinsamer Code mehrerer Discord-Bots",
+  "homepage": "https://github.com/Wissididom/VorarlbergBots#readme",
+  "bugs": {
+    "url": "https://github.com/Wissididom/VorarlbergBots/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Wissididom/VorarlbergBots.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "main": "main.ts",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env main.ts",
+    "dev": "node --env-file-if-exists=.env --watch main.ts",
+    "register": "node --env-file-if-exists=.env main.ts register",
+    "format": "prettier --write .",
+    "check-format": "prettier --check .",
+    "check-types": "tsc",
+    "lint": "oxlint --type-aware --deny-warnings",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "discord.js": "^14.29.0",
+    "fast-xml-parser": "^5.12.2",
+    "luxon": "^3.7.2",
+    "node-cron": "^4.6.0"
+  },
+  "devDependencies": {
+    "@types/luxon": "^3.7.6",
+    "@types/node": "^24.19.5",
+    "oxlint": "^1.99.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2"
+  }
+}

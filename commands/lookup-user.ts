@@ -1,7 +1,7 @@
 import {
   EmbedBuilder,
   GuildMember,
-  Interaction,
+  type Interaction,
   MessageFlags,
   SlashCommandBuilder,
 } from "discord.js";

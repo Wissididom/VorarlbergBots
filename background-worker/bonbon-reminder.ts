@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { Client } from "discord.js";
 import Database from "../database/sqlite.ts";
 import { missingEnv, missingFiles } from "../features.ts";
@@ -32,7 +33,7 @@ async function sendChatMessage(
   }
   const responseText = await res.text();
   console.log(
-    `Bonbon-Reminder-Message: ${new Date()}: ${senderId} -> ${broadcasterId}\n${responseText}`,
+    `Bonbon-Reminder-Message: ${new Date().toString()}: ${senderId} -> ${broadcasterId}\n${responseText}`,
   );
   return JSON.parse(responseText) as {
     data: {
@@ -71,7 +72,7 @@ async function sendChatAnnouncement(
     );
   }
   console.log(
-    `Bonbon-Reminder-Announcement: ${new Date()}: ${senderId} -> ${broadcasterId}`,
+    `Bonbon-Reminder-Announcement: ${new Date().toString()}: ${senderId} -> ${broadcasterId}`,
   );
   return res.ok;
 }
@@ -80,7 +81,7 @@ const exportObj = {
   name: "bonbon-reminder",
   description:
     "background worker that reminds to take bonbons at a given cron expression",
-  cron: `0 0 ${Deno.env.get("BONBON_REMINDER_HOURS")} * * *`,
+  cron: `0 0 ${process.env.BONBON_REMINDER_HOURS} * * *`,
   missingConfig: () => [
     ...missingEnv(
       "TWITCH_CLIENT_ID",
@@ -90,15 +91,15 @@ const exportObj = {
     ...missingFiles("bonbon-reminder.json"),
   ],
   run: async (_client: Client, _db: Database) => {
-    const clientId = Deno.env.get("TWITCH_CLIENT_ID");
-    const clientSecret = Deno.env.get("TWITCH_CLIENT_SECRET");
+    const clientId = process.env.TWITCH_CLIENT_ID;
+    const clientSecret = process.env.TWITCH_CLIENT_SECRET;
     if (!clientId || !clientSecret) return;
     const config: {
       channelIds: string[];
       senderId: string;
       textMessage: string;
       useAnnouncements: boolean;
-    }[] = JSON.parse(await Deno.readTextFile("bonbon-reminder.json"));
+    }[] = JSON.parse(await readFile("bonbon-reminder.json", "utf8"));
     const token = await getTwitchToken(clientId, clientSecret);
     for (const configEntry of config) {
       for (const channelId of configEntry.channelIds) {

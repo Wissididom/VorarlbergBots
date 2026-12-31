@@ -10,7 +10,7 @@ import { isLogged } from "./logging.ts";
 
 /** Days to keep stored messages (MESSAGE_RETENTION_DAYS, default 30, 0 = off). */
 export function retentionDays(): number {
-  const days = Number(Deno.env.get("MESSAGE_RETENTION_DAYS") ?? 30);
+  const days = Number(process.env.MESSAGE_RETENTION_DAYS ?? 30);
   return Number.isFinite(days) && days >= 0 ? days : 30;
 }
 

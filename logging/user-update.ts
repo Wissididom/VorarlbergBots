@@ -2,7 +2,7 @@ import {
   AttachmentBuilder,
   EmbedBuilder,
   Events,
-  PartialUser,
+  type PartialUser,
   User,
 } from "discord.js";
 import { getChannelByEventName } from "../logging.ts";

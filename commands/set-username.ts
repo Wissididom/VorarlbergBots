@@ -1,6 +1,6 @@
 import {
   DiscordAPIError,
-  Interaction,
+  type Interaction,
   MessageFlags,
   SlashCommandBuilder,
 } from "discord.js";
@@ -23,10 +23,10 @@ const exportObj = {
       ),
   runInteraction: async (interaction: Interaction, _db: Database) => {
     if (interaction.guild?.available && interaction.isChatInputCommand()) {
-      if (interaction.user.id != Deno.env.get("BOT_OWNER_USER_ID")) {
+      if (interaction.user.id != process.env.BOT_OWNER_USER_ID) {
         await interaction.reply({
           content: `Nur <@${
-            Deno.env.get("BOT_OWNER_USER_ID")
+            process.env.BOT_OWNER_USER_ID
           }> (Bot-Owner) kann diesen Befehl nutzen`,
           flags: MessageFlags.Ephemeral,
         });

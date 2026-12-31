@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { getTwitchToken } from "./twitch.ts";
 
 async function getAuthorizationByUsers(
@@ -35,14 +36,14 @@ async function getAuthorizationByUsers(
   };
 }
 
-const clientId = Deno.env.get("TWITCH_CLIENT_ID")!;
-const clientSecret = Deno.env.get("TWITCH_CLIENT_SECRET")!;
+const clientId = process.env.TWITCH_CLIENT_ID!;
+const clientSecret = process.env.TWITCH_CLIENT_SECRET!;
 const config: {
   channelIds: string[];
   senderId: string;
   textMessage: string;
   useAnnouncements: boolean;
-}[] = JSON.parse(await Deno.readTextFile("bonbon-reminder.json"));
+}[] = JSON.parse(await readFile("bonbon-reminder.json", "utf8"));
 const token = await getTwitchToken(clientId, clientSecret);
 let userIds = [];
 for (const configEntry of config) {

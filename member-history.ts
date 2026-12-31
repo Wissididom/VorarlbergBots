@@ -21,7 +21,8 @@ export function rememberRemovedMember(
     joinedTimestamp: member.joinedTimestamp,
     roleIds: roleIdsOf(member),
   });
-  Deno.unrefTimer(setTimeout(() => recentlyRemoved.delete(key), REMEMBER_MS));
+  // Doesn't keep the process running
+  setTimeout(() => recentlyRemoved.delete(key), REMEMBER_MS).unref();
 }
 
 export type Membership =

@@ -1,4 +1,6 @@
+import { readFile } from "node:fs/promises";
 import type { TwitchStream } from "./twitch.ts";
+import { isNotFound } from "./utils.ts";
 
 export type TwitchNotifier = {
   /** Twitch login name of the channel, e.g. "lamalian". */
@@ -21,9 +23,9 @@ export async function loadTwitchNotifiers(
   path = "twitch-notifications.json",
 ): Promise<TwitchNotifier[]> {
   try {
-    return JSON.parse(await Deno.readTextFile(path));
+    return JSON.parse(await readFile(path, "utf8"));
   } catch (err) {
-    if (err instanceof Deno.errors.NotFound) return [];
+    if (isNotFound(err)) return [];
     throw err;
   }
 }
@@ -68,15 +70,17 @@ export class LiveTracker {
   private lastAnnounced = new Map<string, string>(); // user_id -> stream id
   private current = new Map<string, { stream: TwitchStream; missed: number }>();
   private initialized = false;
+  /**
+   * On the first poll, streams that started longer ago than this are
+   * assumed to have been announced already (e.g. after a bot restart).
+   */
+  private readonly startupGraceMs: number;
+  private readonly offlineAfterPolls: number;
 
-  constructor(
-    /**
-     * On the first poll, streams that started longer ago than this are
-     * assumed to have been announced already (e.g. after a bot restart).
-     */
-    private readonly startupGraceMs = 10 * 60 * 1000,
-    private readonly offlineAfterPolls = 2,
-  ) {}
+  constructor(startupGraceMs = 10 * 60 * 1000, offlineAfterPolls = 2) {
+    this.startupGraceMs = startupGraceMs;
+    this.offlineAfterPolls = offlineAfterPolls;
+  }
 
   update(
     live: TwitchStream[],

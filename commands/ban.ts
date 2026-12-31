@@ -1,6 +1,6 @@
 import {
   GuildMember,
-  Interaction,
+  type Interaction,
   MessageFlags,
   PermissionsBitField,
   SlashCommandBuilder,
