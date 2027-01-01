@@ -29,7 +29,7 @@
     "discord.js": "^14.29.0",
     "fast-xml-parser": "^5.12.2",
     "luxon": "^3.7.2",
-    "node-cron": "^4.6.0"
+    "node-cron": "^4.6.2"
   },
   "devDependencies": {
     "@types/luxon": "^3.7.6",
